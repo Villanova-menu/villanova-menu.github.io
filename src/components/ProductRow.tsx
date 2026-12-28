@@ -1,0 +1,56 @@
+import type { Cart } from "../domain/cart";
+import { formatPrice } from "../domain/format";
+import { type Product, variantName } from "../domain/menu";
+import styles from "./ProductRow.module.css";
+import { QuantityStepper } from "./QuantityStepper";
+
+interface ProductRowProps {
+  readonly product: Product;
+  readonly cart: Cart;
+  readonly onQuantityChange: (variantId: string, quantity: number) => void;
+}
+
+export function ProductRow({ product, cart, onQuantityChange }: ProductRowProps) {
+  const [first, ...others] = product.variants;
+
+  if (others.length === 0) {
+    return (
+      <li className={styles.row}>
+        <div className={styles.text}>
+          <bdi className={styles.name}>{product.name}</bdi>
+          <p className={styles.details}>
+            <span className={styles.price}>{formatPrice(first.price)}</span>
+            {product.description && <span>{product.description}</span>}
+          </p>
+        </div>
+        <QuantityStepper
+          name={variantName(product, first)}
+          quantity={cart[first.id] ?? 0}
+          onChange={(quantity) => onQuantityChange(first.id, quantity)}
+        />
+      </li>
+    );
+  }
+
+  return (
+    <li className={styles.product}>
+      <bdi className={styles.name}>{product.name}</bdi>
+      {product.description && <p className={styles.details}>{product.description}</p>}
+      <ul className={styles.variants}>
+        {product.variants.map((variant) => (
+          <li key={variant.id} className={styles.variant}>
+            <p className={styles.variantText}>
+              {variant.label && <bdi>{variant.label}</bdi>}
+              <span className={styles.price}>{formatPrice(variant.price)}</span>
+            </p>
+            <QuantityStepper
+              name={variantName(product, variant)}
+              quantity={cart[variant.id] ?? 0}
+              onChange={(quantity) => onQuantityChange(variant.id, quantity)}
+            />
+          </li>
+        ))}
+      </ul>
+    </li>
+  );
+}

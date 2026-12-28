@@ -1,0 +1,47 @@
+.form {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1.5px solid var(--blue);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.field textarea {
+  display: block;
+  resize: vertical;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.hint,
+.error {
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}

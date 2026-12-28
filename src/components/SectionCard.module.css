@@ -1,0 +1,23 @@
+.card {
+  margin-block-end: 20px;
+  break-inside: avoid;
+}
+
+.title {
+  padding: 8px 14px;
+  border-start-start-radius: 18px;
+  border-start-end-radius: 18px;
+  background: var(--print-blue);
+  color: #fff;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.products {
+  padding: 0 14px 4px;
+  border: 1.5px solid var(--print-blue);
+  border-block-start: 0;
+  border-end-start-radius: 18px;
+  border-end-end-radius: 18px;
+}

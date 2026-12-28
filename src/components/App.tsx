@@ -1,0 +1,79 @@
+import { useMemo, useRef, useState } from "react";
+import { menu } from "../domain/menuData";
+import { searchMenu } from "../domain/search";
+import { useActiveSection } from "../hooks/useActiveSection";
+import { useCart } from "../hooks/useCart";
+import styles from "./App.module.css";
+import { Header } from "./Header";
+import { Hero } from "./Hero";
+import { MenuNav } from "./MenuNav";
+import { MenuPageView } from "./MenuPageView";
+import { MenuViewer } from "./MenuViewer";
+import { menuPictures } from "./menuPictures";
+import { OrderBar } from "./OrderBar";
+import { OrderDialog } from "./OrderDialog";
+import { Ornament } from "./Ornament";
+import { SearchField } from "./SearchField";
+import { SearchStatus } from "./SearchStatus";
+
+export function App() {
+  const controls = useCart(menu);
+  const { cart, summary } = controls;
+  const orderButtonRef = useRef<HTMLButtonElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const [isOrderOpen, setIsOrderOpen] = useState(false);
+  const [openPictureId, setOpenPictureId] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const visibleMenu = useMemo(() => searchMenu(menu, query), [query]);
+  const { activeId, jumpTo } = useActiveSection(
+    visibleMenu.flatMap((page) => page.sections.map(({ id }) => id)),
+  );
+
+  function clearSearch() {
+    setQuery("");
+    searchRef.current?.focus();
+  }
+
+  return (
+    <>
+      <Header
+        count={summary.count}
+        orderButtonRef={orderButtonRef}
+        onOpenPictures={() => setOpenPictureId(menuPictures[0]?.id ?? null)}
+        onOpenOrder={() => setIsOrderOpen(true)}
+      />
+      <main className={styles.main}>
+        <Hero pictures={menuPictures} onOpenPicture={setOpenPictureId} />
+        <SearchField inputRef={searchRef} query={query} onChange={setQuery} />
+        {visibleMenu.length > 0 && (
+          <MenuNav menu={visibleMenu} activeSectionId={activeId} onJump={jumpTo} />
+        )}
+        <div className={styles.content}>
+          <SearchStatus query={query} results={visibleMenu} onClear={clearSearch} />
+          {visibleMenu.map((page) => (
+            <MenuPageView
+              key={page.id}
+              page={page}
+              cart={cart}
+              onQuantityChange={(id, quantity) => controls.setQuantity(id, quantity)}
+            />
+          ))}
+          <Ornament />
+        </div>
+      </main>
+      {summary.count > 0 && <OrderBar summary={summary} onOpen={() => setIsOrderOpen(true)} />}
+      <OrderDialog
+        open={isOrderOpen}
+        controls={controls}
+        fallbackFocusRef={orderButtonRef}
+        onClose={() => setIsOrderOpen(false)}
+      />
+      <MenuViewer
+        pictures={menuPictures}
+        openId={openPictureId}
+        fallbackFocusRef={orderButtonRef}
+        onClose={() => setOpenPictureId(null)}
+      />
+    </>
+  );
+}

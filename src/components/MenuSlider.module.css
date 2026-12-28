@@ -1,0 +1,109 @@
+.slider {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: calc(var(--gutter) - 4px) var(--gutter);
+  background: var(--blue);
+  color: #fff;
+}
+
+.tabs {
+  display: flex;
+}
+
+.tab {
+  min-height: 44px;
+  padding: 0 10px;
+  border-block-end: 3px solid transparent;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tab[aria-current] {
+  border-color: #fff;
+  font-weight: 700;
+}
+
+.zoom {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.container {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  margin-block-start: 8px;
+}
+
+.container :global(.swiper-slide) {
+  overflow: hidden;
+}
+
+.container img {
+  width: auto;
+  height: auto;
+}
+
+/* Fingers swipe. The arrows are for a mouse, where the page has room beside the picture. */
+.arrow {
+  position: absolute;
+  z-index: 10;
+  inset-block-start: calc(50% - 22px);
+  display: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--print-blue);
+  color: #fff;
+}
+
+.previous {
+  inset-inline-start: max(16px, calc(50% - 380px));
+}
+
+.next {
+  inset-inline-end: max(16px, calc(50% - 380px));
+}
+
+.arrow:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+@media (max-width: 379px) {
+  .tab {
+    padding-inline: 6px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 800px) and (hover: hover) {
+  .arrow {
+    display: grid;
+  }
+}
+
+/* A phone on its side: the toolbar goes up beside the title, so the picture keeps the height. */
+@media (max-height: 480px) {
+  .toolbar {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 130px 72px;
+    height: 52px;
+  }
+}

@@ -1,0 +1,57 @@
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 40px;
+  padding: 4px var(--gutter) 16px;
+  background: var(--blue);
+  color: #fff;
+  text-align: center;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.pictures {
+  display: flex;
+  gap: 12px;
+}
+
+.picture {
+  display: block;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+.picture img {
+  width: 76px;
+  height: auto;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .picture {
+    transition: transform 0.15s;
+  }
+
+  .picture:hover {
+    transform: translateY(-3px);
+  }
+}
+
+@media (min-width: 700px) {
+  .hero {
+    padding-block: 8px 24px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .picture img {
+    width: 92px;
+  }
+}

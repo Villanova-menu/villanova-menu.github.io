@@ -1,0 +1,44 @@
+.search {
+  display: block;
+  padding: 0 var(--gutter) 8px;
+  background: var(--blue);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  min-height: 46px;
+  margin-inline: auto;
+  padding-inline: 14px;
+  border-radius: 23px;
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.field:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+}
+
+/* The whole field shows the focus. */
+.input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
