@@ -34,6 +34,23 @@ test("zooms in and out", async ({ page }) => {
   await expect(viewer).toBeHidden();
 });
 
+for (const [width, height] of [
+  [320, 480],
+  [375, 450],
+  [740, 360],
+] as const)
+  test(`every control can be reached at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const viewer = await openPictures(page, "الحلويات");
+    for (const name of ["الحلويات", "القهوة", "موهيتو وعصائر", "تكبير"]) {
+      const button = viewer.getByRole("button", { name, exact: true });
+      await expect(button).toBeInViewport({ ratio: 1 });
+      await button.click({ trial: true });
+    }
+    await viewer.getByRole("button", { name: "إغلاق" }).click();
+    await expect(viewer).toBeHidden();
+  });
+
 test("opens from the header", async ({ page }) => {
   await page.getByRole("button", { name: "صور القائمة", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "صور القائمة" })).toBeVisible();

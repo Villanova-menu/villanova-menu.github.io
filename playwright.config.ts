@@ -9,6 +9,7 @@ export default defineConfig({
   use: { baseURL: url, locale: "ar", trace: "retain-on-failure" },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] } },
+    { name: "iphone", use: { ...devices["iPhone 15"] } },
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
   ],
   webServer: {

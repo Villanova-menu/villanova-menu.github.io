@@ -55,6 +55,11 @@ export function OrderDialog({ open, controls, fallbackFocusRef, onClose }: Order
     setLastSent({ cart, url });
   }
 
+  function edit() {
+    keepFocus();
+    setLastSent(undefined);
+  }
+
   function startNew() {
     controls.clear();
     setCustomer(noCustomer);
@@ -94,7 +99,7 @@ export function OrderDialog({ open, controls, fallbackFocusRef, onClose }: Order
         )}
         {/* Always there, because screen readers only announce what changes inside it. */}
         <div role="status">
-          {sent && <OrderConfirmation orderUrl={sent.url} onStartNew={startNew} />}
+          {sent && <OrderConfirmation orderUrl={sent.url} onEdit={edit} onStartNew={startNew} />}
         </div>
       </div>
     </Dialog>

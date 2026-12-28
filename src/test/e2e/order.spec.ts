@@ -34,7 +34,7 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
     "1 × كيكة دبي 12 ₪ = 12 ₪",
     "1 × حجم صغير (السعر عند الطلب)",
     "1 × موكا = 10 ₪",
-    "1 × XL = 5 ₪",
+    "1 × \u2068XL\u2069 = 5 ₪",
     "المجموع: 44 ₪",
     "بدون سكر & 50%",
   ])
@@ -68,6 +68,40 @@ test("the order can be changed and emptied", async ({ page }) => {
   await openCart(page);
   await cart.getByRole("button", { name: "إفراغ الطلب" }).click();
   await expect(orderBar(page)).toBeHidden();
+});
+
+test("the order can be corrected after WhatsApp opened, or did not", async ({ page }) => {
+  await page.evaluate(() => {
+    window.open = () => null;
+  });
+  await addToOrder(page, "موكا");
+  const cart = await openCart(page);
+  await cart.getByRole("textbox", { name: "الاسم" }).fill("سارا");
+  await cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" }).click();
+  await cart.getByRole("button", { name: "تعديل الطلب" }).click();
+  await expect(cart.getByRole("textbox", { name: "الاسم" })).toHaveValue("سارا");
+  await cart.getByRole("textbox", { name: "الاسم" }).fill("سارة");
+  await cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" }).click();
+
+  // The link does not need a new tab, which the browser may have blocked.
+  await cart.getByRole("link", { name: "فتح واتساب مرة أخرى" }).click();
+  await expect(page.getByText(whatsAppStandIn)).toBeVisible();
+  expect(new URL(page.url()).searchParams.get("text")).toContain("سارة");
+});
+
+test("closing the order gives the focus back, without moving the page", async ({ page }) => {
+  await addToOrder(page, "SODA");
+  const scroll = () => page.evaluate(() => window.scrollY);
+  const before = await scroll();
+  const cart = await openCart(page);
+  await cart.getByRole("button", { name: "إغلاق" }).click();
+  await expect(orderBar(page)).toBeFocused();
+
+  await openCart(page);
+  await cart.getByRole("button", { name: "إفراغ الطلب" }).click();
+  await cart.getByRole("button", { name: "تصفح القائمة" }).click();
+  await expect(page.getByRole("navigation", { name: "أقسام القائمة" })).toBeFocused();
+  expect(await scroll()).toBe(before);
 });
 
 test("the order survives a reload", async ({ page }) => {

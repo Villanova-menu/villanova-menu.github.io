@@ -35,7 +35,7 @@ pnpm test:e2e   # browser tests of the last build
 pnpm qr         # makes the QR code again and checks that it scans
 ```
 
-The browser tests need Chromium once: `pnpm exec bun --bun playwright install chromium`. They never contact WhatsApp.
+The browser tests need two browsers once: `pnpm exec bun --bun playwright install chromium webkit`. They never contact WhatsApp.
 
 **Another way to send orders**, next to WhatsApp or instead of it: implement `OrderChannel` from `src/domain/order.ts`, as `src/domain/whatsapp.ts` does, and use it in `src/domain/shop.ts`.
 

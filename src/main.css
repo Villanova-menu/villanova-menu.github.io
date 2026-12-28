@@ -118,7 +118,7 @@ main section button {
 }
 
 /* A phone on its side: the navigation takes one row. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 540px) {
   :root {
     --nav-height: 48px;
   }

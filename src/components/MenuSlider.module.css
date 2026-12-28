@@ -99,7 +99,7 @@
 }
 
 /* A phone on its side: the toolbar goes up beside the title, so the picture keeps the height. */
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 540px) {
   .toolbar {
     position: absolute;
     inset-block-start: 0;

@@ -6,7 +6,7 @@ interface DialogProps {
   readonly open: boolean;
   readonly title: string;
   readonly className: string | undefined;
-  /** Takes the focus after closing if the button that opened the dialog is gone. */
+  /** Takes the focus after closing if the button that opened the dialog is gone. It should be in view. */
   readonly fallbackFocusRef: RefObject<HTMLElement | null>;
   readonly onClose: () => void;
   readonly children: ReactNode;

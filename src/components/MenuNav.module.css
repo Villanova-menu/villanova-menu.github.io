@@ -78,7 +78,7 @@
   }
 }
 
-@media (max-height: 480px) {
+@media (max-height: 480px) and (min-width: 540px) {
   .nav {
     display: flex;
   }

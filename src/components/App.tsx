@@ -19,7 +19,7 @@ import { SearchStatus } from "./SearchStatus";
 export function App() {
   const controls = useCart(menu);
   const { cart, summary } = controls;
-  const orderButtonRef = useRef<HTMLButtonElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
   const [openPictureId, setOpenPictureId] = useState<string | null>(null);
@@ -38,7 +38,6 @@ export function App() {
     <>
       <Header
         count={summary.count}
-        orderButtonRef={orderButtonRef}
         onOpenPictures={() => setOpenPictureId(menuPictures[0]?.id ?? null)}
         onOpenOrder={() => setIsOrderOpen(true)}
       />
@@ -46,7 +45,7 @@ export function App() {
         <Hero pictures={menuPictures} onOpenPicture={setOpenPictureId} />
         <SearchField inputRef={searchRef} query={query} onChange={setQuery} />
         {visibleMenu.length > 0 && (
-          <MenuNav menu={visibleMenu} activeSectionId={activeId} onJump={jumpTo} />
+          <MenuNav navRef={navRef} menu={visibleMenu} activeSectionId={activeId} onJump={jumpTo} />
         )}
         <div className={styles.content}>
           <SearchStatus query={query} results={visibleMenu} onClear={clearSearch} />
@@ -65,13 +64,13 @@ export function App() {
       <OrderDialog
         open={isOrderOpen}
         controls={controls}
-        fallbackFocusRef={orderButtonRef}
+        fallbackFocusRef={navRef}
         onClose={() => setIsOrderOpen(false)}
       />
       <MenuViewer
         pictures={menuPictures}
         openId={openPictureId}
-        fallbackFocusRef={orderButtonRef}
+        fallbackFocusRef={navRef}
         onClose={() => setOpenPictureId(null)}
       />
     </>

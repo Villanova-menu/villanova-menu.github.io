@@ -1,14 +1,15 @@
-import { useEffect, useRef } from "react";
+import { type Ref, useEffect, useRef } from "react";
 import type { Menu } from "../domain/menu";
 import styles from "./MenuNav.module.css";
 
 interface MenuNavProps {
+  readonly navRef: Ref<HTMLElement>;
   readonly menu: Menu;
   readonly activeSectionId: string | undefined;
   readonly onJump: (sectionId: string) => void;
 }
 
-export function MenuNav({ menu, activeSectionId, onJump }: MenuNavProps) {
+export function MenuNav({ navRef, menu, activeSectionId, onJump }: MenuNavProps) {
   const chipsRef = useRef<HTMLUListElement>(null);
   const activePage =
     menu.find((page) => page.sections.some(({ id }) => id === activeSectionId)) ?? menu[0];
@@ -24,7 +25,7 @@ export function MenuNav({ menu, activeSectionId, onJump }: MenuNavProps) {
   }, [activeSectionId]);
 
   return (
-    <nav className={styles.nav} aria-label="أقسام القائمة">
+    <nav ref={navRef} tabIndex={-1} className={styles.nav} aria-label="أقسام القائمة">
       <ul className={styles.pages}>
         {menu.map((page) => (
           <li key={page.id}>

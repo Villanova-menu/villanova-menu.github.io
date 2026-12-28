@@ -39,7 +39,7 @@ function sectionBlock({ title, lines }: SectionGroup): string[] {
 }
 
 function lineText({ product, variant, quantity }: CartLine): string {
-  const item = `${quantity} × ${variantName(product, variant)}`;
+  const item = `${quantity} × ${isolateLatin(variantName(product, variant))}`;
   return variant.price === null
     ? `${item} (${formatPrice(null)})`
     : `${item} = ${formatPrice(variant.price * quantity)}`;
@@ -72,6 +72,11 @@ function groupBySection(lines: readonly CartLine[]): SectionGroup[] {
     groups.set(id, group);
   }
   return [...groups.values()];
+}
+
+/** Keeps a Latin name apart from the numbers around it, which would trade places otherwise. */
+function isolateLatin(name: string): string {
+  return /\p{Script=Latin}/u.test(name) ? `\u2068${name}\u2069` : name;
 }
 
 function plain(text: string): string {

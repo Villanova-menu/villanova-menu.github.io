@@ -1,5 +1,6 @@
 import styles from "./Hero.module.css";
 import type { MenuPicture } from "./menuPictures";
+import { opensDialog } from "./opensDialog";
 
 interface HeroProps {
   readonly pictures: readonly MenuPicture[];
@@ -20,7 +21,7 @@ export function Hero({ pictures, onOpenPicture }: HeroProps) {
               type="button"
               className={styles.picture}
               aria-label={`صورة القائمة: ${title}`}
-              onClick={() => onOpenPicture(id)}
+              onClick={opensDialog(() => onOpenPicture(id))}
             >
               <img src={thumb} alt="" width={width} height={height} />
             </button>

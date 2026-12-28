@@ -1,6 +1,7 @@
 import type { CartSummary } from "../domain/cart";
 import { formatPrice } from "../domain/format";
 import styles from "./OrderBar.module.css";
+import { opensDialog } from "./opensDialog";
 
 interface OrderBarProps {
   readonly summary: CartSummary;
@@ -12,7 +13,7 @@ export function OrderBar({ summary, onOpen }: OrderBarProps) {
   const total = formatPrice(summary.total || null);
 
   return (
-    <button type="button" className={styles.bar} onClick={onOpen}>
+    <button type="button" className={styles.bar} onClick={opensDialog(onOpen)}>
       <span>عرض الطلب</span>
       <span className={styles.count}>
         <span className="visually-hidden">العدد </span>

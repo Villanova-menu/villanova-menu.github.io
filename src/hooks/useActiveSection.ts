@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 
 /** Shrinks the viewport to a thin band 30% down, just below the sticky header. */
-const readingBand = "-30% 0px -69% 0px";
+const bandTop = 0.3;
+const readingBand = `-${bandTop * 100}% 0px -69% 0px`;
 /** Without a scroll event for this long, a jump has arrived. */
 const arrivalDelay = 200;
 
@@ -29,6 +30,7 @@ export function useActiveSection(sectionIds: readonly string[]): ActiveSection {
         }
         const current = ids.find((id) => inBand.has(id));
         if (current !== undefined) setReadId(current);
+        else if (isBelowBand(ids[0])) setReadId(undefined);
       },
       { rootMargin: readingBand },
     );
@@ -66,4 +68,10 @@ export function useActiveSection(sectionIds: readonly string[]): ActiveSection {
   const jumpTo = useCallback((id: string) => setJump({ id }), []);
   const activeId = [jump?.id, readId].find((id) => id !== undefined && sectionIds.includes(id));
   return { activeId: activeId ?? sectionIds[0], jumpTo };
+}
+
+/** Below the band is the first section only at the top of the page, where nothing is being read yet. */
+function isBelowBand(id = ""): boolean {
+  const top = document.getElementById(id)?.getBoundingClientRect().top ?? 0;
+  return top > window.innerHeight * bandTop;
 }

@@ -69,7 +69,8 @@ test.describe("the navigation", () => {
     await jumpTo(page, "مشروبات كلاسيكية");
   });
 
-  test("keeps the page in place while tabbing through it", async ({ page }) => {
+  test("keeps the page in place while tabbing through it", async ({ page, browserName }) => {
+    test.skip(browserName === "webkit", "Safari does not tab to links by default");
     await jumpTo(page, "القهوة", "مشروبات ساخنة");
     const nav = page.getByRole("navigation", { name: "أقسام القائمة" });
     await nav.getByRole("link", { name: "القهوة" }).focus();
@@ -78,6 +79,15 @@ test.describe("the navigation", () => {
     await page.keyboard.press("Tab");
     await expect(nav.getByRole("link", { name: "مشروبات ساخنة" })).toBeFocused();
     await expect(page.getByRole("heading", { name: "مشروبات ساخنة" })).toBeInViewport();
+  });
+
+  test("marks the first section again after going back to the top", async ({ page }) => {
+    await jumpTo(page, "القهوة", "مشروبات ساخنة");
+    await page.waitForTimeout(300); // until the jump counts as arrived
+    await page.goBack();
+    await expect(
+      page.getByRole("navigation", { name: "أقسام القائمة" }).getByRole("link", { name: "مميز" }),
+    ).toHaveAttribute("aria-current", "true");
   });
 
   test("marks the last section too", async ({ page }) => {

@@ -18,8 +18,9 @@ function message(cart: Cart, customer?: Partial<Customer>): string {
   return new URL(orderUrl(cart, customer)).searchParams.get("text") ?? "";
 }
 
-/** Shows the invisible right-to-left mark as ">". */
-const visible = (text: string) => text.replaceAll("\u200F", ">");
+/** Shows the invisible right-to-left mark as ">", and an isolated name as "[name]". */
+const visible = (text: string) =>
+  text.replaceAll("\u200F", ">").replaceAll("\u2068", "[").replaceAll("\u2069", "]");
 
 describe("createWhatsAppChannel", () => {
   it("has a name", () => {
@@ -49,7 +50,7 @@ describe("createWhatsAppChannel", () => {
 >1 × آيس لاتيه = 12 ₪
 
 *>مشروبات باردة*
->2 × XL = 10 ₪
+>2 × [XL] = 10 ₪
 
 *>المجموع: 61 ₪ + أصناف السعر عند الطلب*
 
@@ -65,7 +66,7 @@ describe("createWhatsAppChannel", () => {
 >الاسم: سارة
 
 *>مشروبات باردة*
->1 × XL = 5 ₪
+>1 × [XL] = 5 ₪
 
 *>المجموع: 5 ₪*`,
     );
