@@ -16,7 +16,7 @@ export function Header({ count, onOpenPictures, onOpenOrder }: HeaderProps) {
         صور القائمة
       </button>
       <h1>
-        <img src="/logo.webp" alt="قائمة Villanova" width="72" height="72" />
+        <img src="/logo.webp" alt="قائمة Vilanova" width="72" height="72" />
       </h1>
       <button
         type="button"

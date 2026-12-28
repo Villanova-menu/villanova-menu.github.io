@@ -5,7 +5,7 @@ test.beforeEach(({ page }) => page.goto("/"));
 
 test("shows the menu", async ({ page }) => {
   await expect(
-    page.getByRole("heading", { level: 1 }).getByRole("img", { name: "قائمة Villanova" }),
+    page.getByRole("heading", { level: 1 }).getByRole("img", { name: "قائمة Vilanova" }),
   ).toBeVisible();
   await expect(page.getByRole("region", { name: "مميز" })).toBeVisible();
 });

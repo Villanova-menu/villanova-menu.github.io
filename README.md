@@ -1,4 +1,4 @@
-# Villanova menu
+# Vilanova menu
 
 The page customers see after scanning the QR code: https://villanova-menu.github.io/
 

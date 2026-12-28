@@ -39,7 +39,7 @@ describe("createWhatsAppChannel", () => {
       notes: " بدون سكر\r\n\r\n2 ملاعق & شوكة\n",
     } as const;
     expect(visible(message({ ...cart, cheesecake: 2 }, customer))).toBe(
-      `*>طلب جديد من Villanova*
+      `*>طلب جديد من Vilanova*
 >الاسم: سارة أحمد
 >طريقة الاستلام: توصيل
 
@@ -67,7 +67,7 @@ describe("createWhatsAppChannel", () => {
 
   it("ends with the total when there are no notes", () => {
     expect(visible(message({ xl: 1 }, { notes: " \n " }))).toBe(
-      `*>طلب جديد من Villanova*
+      `*>طلب جديد من Vilanova*
 >الاسم: سارة
 >طريقة الاستلام: استلام شخصي
 

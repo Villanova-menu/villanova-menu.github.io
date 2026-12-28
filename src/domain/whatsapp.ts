@@ -19,7 +19,7 @@ export function createWhatsAppChannel(phone: string): OrderChannel {
 
 function orderMessage({ customer, summary }: Order): string {
   const header = [
-    bold("طلب جديد من Villanova"),
+    bold("طلب جديد من Vilanova"),
     plain(`الاسم: ${customer.name.trim().replace(/\s+/g, " ")}`),
     plain(`طريقة الاستلام: ${handoverLabel(customer.handover)}`),
   ];
