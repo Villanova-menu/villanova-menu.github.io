@@ -1,4 +1,5 @@
 import { type SubmitEvent, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { type Customer, handovers } from "../domain/order";
 import { Button } from "./Button";
 import styles from "./OrderForm.module.css";
@@ -26,7 +27,8 @@ export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
-    setWasSubmitted(true);
+    // At once, so that the error is there for a screen reader when the focus arrives.
+    flushSync(() => setWasSubmitted(true));
     if (isNameMissing) nameRef.current?.focus();
     else if (handover === null) firstHandoverRef.current?.focus();
     else onSubmit({ name, handover, notes });
@@ -54,10 +56,7 @@ export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
           </p>
         )}
       </div>
-      <fieldset
-        className={styles.handover}
-        aria-describedby={showsHandoverError ? `${id}-handover-error` : undefined}
-      >
+      <fieldset className={styles.handover}>
         <legend>طريقة الاستلام</legend>
         <div className={styles.options}>
           {handovers.map((option, index) => (
@@ -67,6 +66,7 @@ export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
                 type="radio"
                 name={`${id}-handover`}
                 required
+                aria-describedby={showsHandoverError ? `${id}-handover-error` : undefined}
                 checked={handover === option.id}
                 onChange={() => onChange({ ...customer, handover: option.id })}
               />

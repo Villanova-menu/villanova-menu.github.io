@@ -3,8 +3,16 @@
   padding-block-end: calc(var(--bar-height) + var(--bar-offset) + 24px);
 }
 
+/* Where a new search scrolls to, with the search field above it still in view. */
 .content {
   max-width: var(--content-width);
   margin-inline: auto;
   padding-inline: var(--gutter);
+  scroll-margin-block-start: calc(var(--nav-height) + 60px);
+}
+
+@media (min-width: 1024px) {
+  .content {
+    scroll-margin-block-start: var(--nav-height);
+  }
 }

@@ -26,7 +26,7 @@
 @media (min-width: 1024px) {
   .card {
     display: grid;
-    grid-template-columns: 176px minmax(0, 1fr);
+    grid-template-columns: 11rem minmax(0, 1fr);
     gap: 20px;
     margin: 0;
     padding-block: 24px;
@@ -52,7 +52,8 @@
   /* Five columns on most screens, which suits the many sections of 5 and 10. */
   .products {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    container-type: inline-size;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
     gap: 12px;
     padding: 0;
     border: 0;

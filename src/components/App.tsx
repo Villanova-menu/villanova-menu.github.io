@@ -21,6 +21,7 @@ export function App() {
   const { cart, summary } = controls;
   const navRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
   const [arePicturesOpen, setArePicturesOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -28,6 +29,15 @@ export function App() {
   const { activeId, jumpTo } = useActiveSection(
     visibleMenu.flatMap((page) => page.sections.map(({ id }) => id)),
   );
+
+  function search(newQuery: string) {
+    setQuery(newQuery);
+    // The search can be used from far down the page, but its results start at the top.
+    const content = contentRef.current;
+    if (content && content.getBoundingClientRect().top < 0) {
+      content.scrollIntoView({ block: "start", behavior: "instant" });
+    }
+  }
 
   function clearSearch() {
     setQuery("");
@@ -43,11 +53,11 @@ export function App() {
       />
       <main className={styles.main}>
         <Hero />
-        <SearchField inputRef={searchRef} query={query} onChange={setQuery} />
+        <SearchField inputRef={searchRef} query={query} onChange={search} />
         {visibleMenu.length > 0 && (
           <MenuNav navRef={navRef} menu={visibleMenu} activeSectionId={activeId} onJump={jumpTo} />
         )}
-        <div className={styles.content}>
+        <div ref={contentRef} className={styles.content}>
           <SearchStatus query={query} results={visibleMenu} onClear={clearSearch} />
           {visibleMenu.map((page) => (
             <MenuPageView

@@ -116,13 +116,16 @@
     grid-area: stepper;
   }
 
-  .product {
-    grid-column: span 2;
+  /* Two columns of the grid, unless large text leaves room for only one. */
+  @container (min-width: calc(25rem + 12px)) {
+    .product {
+      grid-column: span 2;
+    }
   }
 
   .variants {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(118px + 3.75rem)), 1fr));
     gap: 6px 20px;
     margin: 0;
     padding: 0;

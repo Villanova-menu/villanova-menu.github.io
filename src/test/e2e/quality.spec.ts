@@ -20,9 +20,21 @@ for (const width of [320, 360, 768, 1023, 1024, 1440])
     await expect.poll(() => overflow(cart)).toBeLessThanOrEqual(0);
   });
 
-for (const width of [1024, 1100, 1280, 1366, 1440, 1920])
-  test(`every product fits its tile at ${width} px`, async ({ page }) => {
+for (const [width, textSize] of [
+  [1024, 100],
+  [1100, 100],
+  [1280, 100],
+  [1366, 100],
+  [1440, 100],
+  [1920, 100],
+  [1024, 200],
+  [1112, 200],
+  [1440, 200],
+  [1440, 150],
+] as const)
+  test(`every product fits its tile at ${width} px with text at ${textSize}%`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
+    await page.addStyleTag({ content: `html { font-size: ${textSize}% }` });
     // Counting makes the buttons of a tile wider, so once with none and once with all of them.
     const tooWide = () =>
       page
@@ -38,6 +50,7 @@ for (const width of [1024, 1100, 1280, 1366, 1440, 1920])
     });
     await expect(page.getByRole("button", { name: /^أضف / })).toHaveCount(0);
     expect(await tooWide()).toEqual([]);
+    expect(await overflow(page.locator("html"))).toBeLessThanOrEqual(0);
   });
 
 async function expectAccessible(page: Page) {

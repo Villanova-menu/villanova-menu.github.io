@@ -31,6 +31,16 @@ async function openOrder() {
   return { user, dialog: within(screen.getByRole("dialog", { name: "طلبك" })) };
 }
 
+/** What a screen reader finds as the description of a field when the focus arrives there. */
+function descriptionAtFocus(field: HTMLElement): () => string | undefined {
+  let description: string | undefined;
+  field.addEventListener("focus", () => {
+    const id = field.getAttribute("aria-describedby");
+    description = id ? document.getElementById(id)?.textContent : undefined;
+  });
+  return () => description;
+}
+
 async function sendOrder() {
   const order = await openOrder();
   await order.user.type(order.dialog.getByLabelText("الاسم"), "سارة");
@@ -106,11 +116,13 @@ describe("the order", () => {
     const { user, dialog } = await openOrder();
     const name = dialog.getByLabelText("الاسم");
     await user.type(name, "   ");
+    const atFocus = descriptionAtFocus(name);
     await user.click(dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
 
     expect(open).not.toHaveBeenCalled();
     expect(name).toHaveFocus();
     expect(name).toBeInvalid();
+    expect(atFocus()).toBe("اكتب اسمك لنعرف لمن الطلب.");
     expect(name).toHaveAccessibleDescription("اكتب اسمك لنعرف لمن الطلب.");
 
     await user.type(name, "سارة");
@@ -126,13 +138,14 @@ describe("the order", () => {
     expect(pickup).not.toBeChecked();
 
     await user.type(dialog.getByLabelText("الاسم"), "سارة");
+    const atFocus = descriptionAtFocus(delivery);
     await user.click(dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
     expect(open).not.toHaveBeenCalled();
     expect(delivery).toHaveFocus();
-    expect(group).toHaveAccessibleDescription("اختر طريقة الاستلام: توصيل أو استلام شخصي.");
+    expect(atFocus()).toBe("اختر طريقة الاستلام: توصيل أو استلام شخصي.");
 
     await user.click(pickup);
-    expect(group).not.toHaveAccessibleDescription();
+    expect(delivery).not.toHaveAccessibleDescription();
     await user.click(dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
     const message = new URL(String(open.mock.calls[0]?.[0])).searchParams.get("text");
     expect(message).toContain("طريقة الاستلام: استلام شخصي");

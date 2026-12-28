@@ -31,6 +31,17 @@ test("a search without results can be cleared", async ({ page }) => {
   await expect(page.getByRole("button", { name: "أضف تشيز كيك كيندر" })).toBeVisible();
 });
 
+test("a search far down the page shows its results from the first one", async ({ page }) => {
+  const search = page.getByRole("searchbox", { name: "ابحث في القائمة" });
+  await search.focus();
+  await page.evaluate(() => {
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
+  });
+  await search.pressSequentially("مشروبات");
+  await expect(search).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "أضف اسبريسو", exact: true })).toBeInViewport();
+});
+
 test.describe("the navigation", () => {
   test.skip(({ viewport }) => (viewport?.width ?? 0) >= desktopWidth, "A desktop has none");
   // The page then jumps at once, so that no section passes by between two clicks.
