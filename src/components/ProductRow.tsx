@@ -1,16 +1,18 @@
 import type { Cart } from "../domain/cart";
 import { formatPrice } from "../domain/format";
-import { type Product, variantName } from "../domain/menu";
+import type { Product, Section } from "../domain/menu";
+import { spokenName } from "../domain/spokenName";
 import styles from "./ProductRow.module.css";
 import { QuantityStepper } from "./QuantityStepper";
 
 interface ProductRowProps {
+  readonly section: Section;
   readonly product: Product;
   readonly cart: Cart;
   readonly onQuantityChange: (variantId: string, quantity: number) => void;
 }
 
-export function ProductRow({ product, cart, onQuantityChange }: ProductRowProps) {
+export function ProductRow({ section, product, cart, onQuantityChange }: ProductRowProps) {
   const [first, ...others] = product.variants;
 
   if (others.length === 0) {
@@ -24,7 +26,7 @@ export function ProductRow({ product, cart, onQuantityChange }: ProductRowProps)
           </p>
         </div>
         <QuantityStepper
-          name={variantName(product, first)}
+          name={spokenName(section, product, first)}
           quantity={cart[first.id] ?? 0}
           onChange={(quantity) => onQuantityChange(first.id, quantity)}
         />
@@ -44,7 +46,7 @@ export function ProductRow({ product, cart, onQuantityChange }: ProductRowProps)
               <span className={styles.price}>{formatPrice(variant.price)}</span>
             </p>
             <QuantityStepper
-              name={variantName(product, variant)}
+              name={spokenName(section, product, variant)}
               quantity={cart[variant.id] ?? 0}
               onChange={(quantity) => onQuantityChange(variant.id, quantity)}
             />

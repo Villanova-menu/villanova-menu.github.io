@@ -58,9 +58,15 @@ export function useActiveSection(sectionIds: readonly string[]): ActiveSection {
       }
       timer = setTimeout(arrive, arrivalDelay);
     };
+    // Following a link fires this too, but then the address is the one of the jump.
+    const onPopState = () => {
+      if (window.location.hash !== `#${jump.id}`) setJump(undefined);
+    };
+    window.addEventListener("popstate", onPopState);
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       clearTimeout(timer);
+      window.removeEventListener("popstate", onPopState);
       window.removeEventListener("scroll", onScroll);
     };
   }, [jump]);

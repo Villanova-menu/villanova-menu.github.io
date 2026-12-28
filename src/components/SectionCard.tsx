@@ -21,6 +21,7 @@ export function SectionCard({ section, cart, onQuantityChange }: SectionCardProp
         {section.products.map((product) => (
           <ProductRow
             key={product.id}
+            section={section}
             product={product}
             cart={cart}
             onQuantityChange={onQuantityChange}

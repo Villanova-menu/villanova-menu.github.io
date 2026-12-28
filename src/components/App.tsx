@@ -64,13 +64,13 @@ export function App() {
       <OrderDialog
         open={isOrderOpen}
         controls={controls}
-        fallbackFocusRef={navRef}
+        fallbackFocusRef={visibleMenu.length > 0 ? navRef : searchRef}
         onClose={() => setIsOrderOpen(false)}
       />
       <MenuViewer
         pictures={menuPictures}
         openId={openPictureId}
-        fallbackFocusRef={navRef}
+        fallbackFocusRef={visibleMenu.length > 0 ? navRef : searchRef}
         onClose={() => setOpenPictureId(null)}
       />
     </>

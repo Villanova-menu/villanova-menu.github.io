@@ -83,7 +83,6 @@ test.describe("the navigation", () => {
 
   test("marks the first section again after going back to the top", async ({ page }) => {
     await jumpTo(page, "القهوة", "مشروبات ساخنة");
-    await page.waitForTimeout(300); // until the jump counts as arrived
     await page.goBack();
     await expect(
       page.getByRole("navigation", { name: "أقسام القائمة" }).getByRole("link", { name: "مميز" }),

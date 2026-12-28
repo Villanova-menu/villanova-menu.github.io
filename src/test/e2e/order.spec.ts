@@ -104,6 +104,18 @@ test("closing the order gives the focus back, without moving the page", async ({
   expect(await scroll()).toBe(before);
 });
 
+test("emptying the order during a search without results leaves the focus in the search", async ({
+  page,
+}) => {
+  await addToOrder(page, "موكا");
+  const search = page.getByRole("searchbox", { name: "ابحث في القائمة" });
+  await search.fill("بيتزا");
+  const cart = await openCart(page);
+  await cart.getByRole("button", { name: "إفراغ الطلب" }).click();
+  await cart.getByRole("button", { name: "تصفح القائمة" }).click();
+  await expect(search).toBeFocused();
+});
+
 test("the order survives a reload", async ({ page }) => {
   await addToOrder(page, "تشيز كيك كيندر", "كيكة دبي 12 ₪");
   await expect(orderBar(page)).toContainText("18 ₪");
