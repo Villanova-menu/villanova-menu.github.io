@@ -3,3 +3,5 @@ dist/
 test-results/
 playwright-report/
 .lighthouseci/
+# Links to .agents/skills with the paths of one computer
+.claude/skills/
