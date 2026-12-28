@@ -20,6 +20,17 @@ for (const width of [320, 360, 768, 1023, 1024, 1440])
     await expect.poll(() => overflow(cart)).toBeLessThanOrEqual(0);
   });
 
+test("the page and the checkout fit a small phone with large text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.addStyleTag({ content: "html { font-size: 200% }" });
+  await expect.poll(() => overflow(page.locator("html"))).toBeLessThanOrEqual(0);
+  const cart = await openCart(page);
+  await expect(cart.getByRole("radio", { name: "استلام شخصي" })).toBeVisible();
+  expect(await cart.locator("form").evaluate((form) => form.scrollWidth - form.clientWidth)).toBe(
+    0,
+  );
+});
+
 for (const [width, textSize] of [
   [1024, 100],
   [1100, 100],

@@ -7,11 +7,15 @@
   color: #fff;
 }
 
+/* Both rows scroll when they do not fit: the sections on most phones, the pages only with large text. */
 .pages,
 .chips {
   display: flex;
-  justify-content: center;
+  justify-content: safe center;
   height: 48px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
 
 .page {
@@ -32,11 +36,7 @@
 }
 
 .chips {
-  justify-content: safe center;
   padding-inline: calc(var(--gutter) - 4px);
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
 }
 
 .chip {
