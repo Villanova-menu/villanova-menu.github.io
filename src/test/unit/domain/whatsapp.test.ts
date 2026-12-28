@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { type Cart, summarizeCart } from "../../../domain/cart";
 import type { Customer } from "../../../domain/order";
-import { orderChannel } from "../../../domain/shop";
+import { orderChannel, shopPhone } from "../../../domain/shop";
 import { createWhatsAppChannel } from "../../../domain/whatsapp";
 import { sampleMenu } from "./sampleMenu";
 
@@ -91,10 +91,11 @@ describe("createWhatsAppChannel", () => {
 
 describe("orderChannel", () => {
   it("reaches the shop", () => {
+    expect(shopPhone).toMatch(/^\+\d{11,15}$/);
     const url = orderChannel.orderUrl({
       customer: { name: "سارة", handover: "pickup", notes: "" },
       summary: summarizeCart({ xl: 1 }, sampleMenu),
     });
-    expect(new URL(url).pathname).toBe("/970598349071");
+    expect(new URL(url).pathname).toBe(`/${shopPhone.slice(1)}`);
   });
 });

@@ -1,3 +1,4 @@
+import { shopPhone } from "../../domain/shop";
 import { onMenu } from "../onMenu";
 import {
   addToOrder,
@@ -49,7 +50,7 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
   await expect(whatsApp.getByText(whatsAppStandIn)).toBeVisible();
 
   const url = new URL(whatsApp.url());
-  expect(url.origin + url.pathname).toBe("https://wa.me/970598349071");
+  expect(url.origin + url.pathname).toBe(`https://wa.me/${shopPhone.slice(1)}`);
   const message = url.searchParams.get("text") ?? "";
   for (const part of [
     "سارة",

@@ -2,6 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../../components/App";
+import { shopPhone } from "../../../domain/shop";
 import { onMenu } from "../../onMenu";
 
 const americano = onMenu("americano");
@@ -163,7 +164,7 @@ describe("the order", () => {
     const { dialog } = await sendOrder();
 
     expect(open).toHaveBeenCalledExactlyOnceWith(
-      expect.stringMatching(/^https:\/\/wa\.me\/970598349071\?text=/),
+      expect.stringContaining(`https://wa.me/${shopPhone.slice(1)}?text=`),
       "_blank",
       "noopener",
     );
