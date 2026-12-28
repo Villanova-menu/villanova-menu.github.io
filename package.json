@@ -9,6 +9,6 @@
   },
   "name": "villanova-menu",
   "scripts": {
-    "build": "node build.mjs https://amro192.github.io/villanova-menu/"
+    "build": "node build.mjs https://villanova-menu.github.io/"
   }
 }

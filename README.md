@@ -1,6 +1,6 @@
 # Villanova menu
 
-The page customers see after scanning the QR code: https://amro192.github.io/villanova-menu/
+The page customers see after scanning the QR code: https://villanova-menu.github.io/
 
 - `images/`: the three menu pictures and the logo
 - `src/`: the page
