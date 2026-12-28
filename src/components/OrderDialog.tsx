@@ -1,20 +1,20 @@
-import { type RefObject, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { Cart } from "../domain/cart";
 import { formatPrice } from "../domain/format";
 import type { Customer } from "../domain/order";
 import { orderChannel } from "../domain/shop";
 import type { CartControls } from "../hooks/useCart";
 import { Button } from "./Button";
-import { Dialog } from "./Dialog";
+import { Dialog, type FocusFallbacks } from "./Dialog";
 import { OrderConfirmation } from "./OrderConfirmation";
 import styles from "./OrderDialog.module.css";
-import { OrderForm } from "./OrderForm";
+import { type CustomerDraft, OrderForm } from "./OrderForm";
 import { OrderLines } from "./OrderLines";
 
 interface OrderDialogProps {
   readonly open: boolean;
   readonly controls: CartControls;
-  readonly fallbackFocusRef: RefObject<HTMLElement | null>;
+  readonly fallbackFocusRefs: FocusFallbacks;
   readonly onClose: () => void;
 }
 
@@ -23,9 +23,9 @@ interface SentOrder {
   readonly url: string;
 }
 
-const noCustomer: Customer = { name: "", notes: "" };
+const noCustomer: CustomerDraft = { name: "", handover: null, notes: "" };
 
-export function OrderDialog({ open, controls, fallbackFocusRef, onClose }: OrderDialogProps) {
+export function OrderDialog({ open, controls, fallbackFocusRefs, onClose }: OrderDialogProps) {
   const { cart, summary } = controls;
   const contentRef = useRef<HTMLDivElement>(null);
   const [customer, setCustomer] = useState(noCustomer);
@@ -49,8 +49,8 @@ export function OrderDialog({ open, controls, fallbackFocusRef, onClose }: Order
     contentRef.current?.focus({ preventScroll: true });
   }
 
-  function send() {
-    const url = orderChannel.orderUrl({ customer, summary });
+  function send(completed: Customer) {
+    const url = orderChannel.orderUrl({ customer: completed, summary });
     window.open(url, "_blank", "noopener");
     setLastSent({ cart, url });
   }
@@ -71,7 +71,7 @@ export function OrderDialog({ open, controls, fallbackFocusRef, onClose }: Order
       open={open}
       title="طلبك"
       className={styles.dialog}
-      fallbackFocusRef={fallbackFocusRef}
+      fallbackFocusRefs={fallbackFocusRefs}
       onClose={onClose}
     >
       <div ref={contentRef} tabIndex={-1} className={styles.content}>

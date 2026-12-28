@@ -33,9 +33,11 @@ export async function openCart(page: Page) {
   return cart;
 }
 
-/** Opens the pictures at one page of the menu, by the button at the top of the site. */
-export async function openPictures(page: Page, title: string) {
-  await page.getByRole("button", { name: `صورة القائمة: ${title}` }).click();
+/** From this width on, products are in a grid and there is no navigation. */
+export const desktopWidth = 1024;
+
+export async function openPictures(page: Page) {
+  await page.getByRole("button", { name: "صور القائمة", exact: true }).click();
   const viewer = page.getByRole("dialog", { name: "صور القائمة" });
   await expect(viewer).toBeVisible();
   return viewer;

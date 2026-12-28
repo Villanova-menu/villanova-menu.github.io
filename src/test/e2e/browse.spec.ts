@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, test } from "./support";
+import { desktopWidth, expect, test } from "./support";
 
 test.beforeEach(({ page }) => page.goto("/"));
 
@@ -32,6 +32,7 @@ test("a search without results can be cleared", async ({ page }) => {
 });
 
 test.describe("the navigation", () => {
+  test.skip(({ viewport }) => (viewport?.width ?? 0) >= desktopWidth, "A desktop has none");
   // The page then jumps at once, so that no section passes by between two clicks.
   test.use({ contextOptions: { reducedMotion: "reduce" } });
 
@@ -98,5 +99,36 @@ test.describe("the navigation", () => {
     await last.click();
     await expect(page.getByRole("button", { name: "أضف SODA" })).toBeInViewport();
     await expect(last).toHaveAttribute("aria-current", "true");
+  });
+});
+
+test.describe("on a desktop", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  test("products are side by side, without a navigation", async ({ page }) => {
+    await expect(page.getByRole("navigation", { name: "أقسام القائمة" })).toBeHidden();
+    const products = page.getByRole("region", { name: "مشروبات ساخنة" }).getByRole("listitem");
+    const [first, second] = [
+      await products.nth(0).boundingBox(),
+      await products.nth(1).boundingBox(),
+    ];
+    expect(second?.y).toBe(first?.y);
+    expect(second?.x).toBeLessThan(first?.x ?? 0);
+  });
+
+  test("the search and the name of the section stay in view", async ({ page }) => {
+    const section = page.getByRole("region", { name: "مشروبات ساخنة" });
+    await section
+      .getByRole("button", { name: "أضف بستاشيو", exact: true })
+      .scrollIntoViewIfNeeded();
+    await section.evaluate((element) => {
+      window.scrollBy({ top: element.getBoundingClientRect().top + 150, behavior: "instant" });
+    });
+    const search = page.getByRole("searchbox", { name: "ابحث في القائمة" });
+    await expect(search).toBeInViewport({ ratio: 1 });
+    const heading = section.getByRole("heading");
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    const [bar, name] = [await search.boundingBox(), await heading.boundingBox()];
+    expect(name?.y).toBeGreaterThan((bar?.y ?? 0) + (bar?.height ?? 0));
   });
 });

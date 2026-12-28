@@ -130,6 +130,15 @@ main section button {
   }
 }
 
+/* A desktop has no navigation: the search stays at the top instead. */
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+    --content-width: 1400px;
+    --nav-height: 66px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;

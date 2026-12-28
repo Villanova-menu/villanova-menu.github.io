@@ -9,6 +9,7 @@ They pick what they want, write their name and send the order to the shop's What
 - **A product or a price:** `src/domain/menuData.ts`. Change the name or the number, but keep the `id`: orders that customers have not sent yet refer to it. A new product needs a new `id`. A product without a price gets `null`.
 - **The menu pictures:** replace `1.png`, `2.png` or `3.png` in `images/`, keeping the name.
 - **The phone number that gets the orders:** `src/domain/shop.ts`, with the country code.
+- **The ways to get an order (توصيل, استلام شخصي):** `handovers` in `src/domain/order.ts`.
 
 Commit to `main` and push. The page updates after a few minutes, once all checks pass. If a check fails after renaming or removing a product, a test in `src/test/` still uses the old one. The printed QR code stays the same.
 

@@ -1,14 +1,10 @@
-import thumb1 from "../../images/1.png?w=240&quality=80&format=webp";
-import full1 from "../../images/1.png?w=1055&quality=92&format=webp";
-import thumb2 from "../../images/2.png?w=240&quality=80&format=webp";
-import full2 from "../../images/2.png?w=1054&quality=92&format=webp";
-import thumb3 from "../../images/3.png?w=240&quality=80&format=webp";
-import full3 from "../../images/3.png?w=2108&quality=92&format=webp";
+import picture1 from "../../images/1.png?w=1055&quality=92&format=webp";
+import picture2 from "../../images/2.png?w=1054&quality=92&format=webp";
+import picture3 from "../../images/3.png?w=2108&quality=92&format=webp";
 import { menu } from "../domain/menuData";
 
 interface Picture {
-  readonly thumb: string;
-  readonly full: string;
+  readonly src: string;
   readonly width: number;
   readonly height: number;
   readonly alt: string;
@@ -22,22 +18,19 @@ export interface MenuPicture extends Picture {
 
 const pictureByPage: Readonly<Record<string, Picture>> = {
   sweets: {
-    thumb: thumb1,
-    full: full1,
+    src: picture1,
     width: 1055,
     height: 1491,
     alt: "الحلويات: الأصناف المميزة، الأصناف الرئيسية، الساندويشات، قوالب الكيك على الطلب",
   },
   coffee: {
-    thumb: thumb2,
-    full: full2,
+    src: picture2,
     width: 1054,
     height: 1492,
     alt: "القهوة: المشروبات الساخنة، المشروبات الباردة، المشروبات الكلاسيكية",
   },
   cold: {
-    thumb: thumb3,
-    full: full3,
+    src: picture3,
     width: 2108,
     height: 2984,
     alt: "الموهيتو والعصائر: موهيتو، V-FRESH، مشروبات طبيعية، ICE، مشروبات باردة",

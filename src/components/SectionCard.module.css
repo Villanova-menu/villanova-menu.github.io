@@ -21,3 +21,40 @@
   border-end-start-radius: 18px;
   border-end-end-radius: 18px;
 }
+
+/* The name beside a grid of products, where it stays in view as long as they do. */
+@media (min-width: 1024px) {
+  .card {
+    display: grid;
+    grid-template-columns: 176px minmax(0, 1fr);
+    gap: 20px;
+    margin: 0;
+    padding-block: 24px;
+  }
+
+  .card:not(:first-child) {
+    border-block-start: 1px solid var(--line);
+  }
+
+  .title {
+    position: sticky;
+    inset-block-start: calc(var(--nav-height) + 16px);
+    align-self: start;
+    padding: 8px 0 0;
+    background: none;
+    color: var(--print-blue);
+    font-size: 1.375rem;
+    line-height: 1.4;
+    text-align: start;
+    text-wrap: balance;
+  }
+
+  /* Five columns on most screens, which suits the many sections of 5 and 10. */
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    padding: 0;
+    border: 0;
+  }
+}

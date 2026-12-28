@@ -1,32 +1,29 @@
-import { lazy, type RefObject, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Button } from "./Button";
-import { Dialog } from "./Dialog";
+import { Dialog, type FocusFallbacks } from "./Dialog";
 import styles from "./MenuViewer.module.css";
 import type { MenuPicture } from "./menuPictures";
 
 interface MenuViewerProps {
   readonly pictures: readonly MenuPicture[];
-  /** The id of the picture to open at, or null while closed. */
-  readonly openId: string | null;
-  readonly fallbackFocusRef: RefObject<HTMLElement | null>;
+  readonly open: boolean;
+  readonly fallbackFocusRefs: FocusFallbacks;
   readonly onClose: () => void;
 }
 
 const MenuSlider = lazy(() => import("./MenuSlider").catch(() => ({ default: LoadError })));
 
-export function MenuViewer({ pictures, openId, fallbackFocusRef, onClose }: MenuViewerProps) {
-  const startIndex = pictures.findIndex(({ id }) => id === openId);
-
+export function MenuViewer({ pictures, open, fallbackFocusRefs, onClose }: MenuViewerProps) {
   return (
     <Dialog
-      open={openId !== null}
+      open={open}
       title="صور القائمة"
       className={styles.dialog}
-      fallbackFocusRef={fallbackFocusRef}
+      fallbackFocusRefs={fallbackFocusRefs}
       onClose={onClose}
     >
       <Suspense fallback={<p className={styles.message}>جارٍ فتح الصور…</p>}>
-        <MenuSlider pictures={pictures} startIndex={Math.max(startIndex, 0)} />
+        <MenuSlider pictures={pictures} />
       </Suspense>
     </Dialog>
   );

@@ -89,6 +89,13 @@
   }
 }
 
+/* With room for the names of the sections beside the products, the search is enough to get around. */
+@media (min-width: 1024px) {
+  .nav {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .chips {
     scroll-behavior: smooth;

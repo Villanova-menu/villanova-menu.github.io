@@ -46,6 +46,13 @@
   text-align: center;
 }
 
+/* In a grid of tiles nothing moves when it opens, so a longer price gets the room until then. */
+@media (min-width: 1024px) {
+  .stepper:not([role="group"]) {
+    width: 44px;
+  }
+}
+
 @media (hover: hover) {
   .decrease:hover .face {
     background: rgb(14 79 124 / 8%);

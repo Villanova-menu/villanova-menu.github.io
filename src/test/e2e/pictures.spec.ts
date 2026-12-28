@@ -2,24 +2,24 @@ import { expect, openPictures, test } from "./support";
 
 test.beforeEach(({ page }) => page.goto("/"));
 
-test("opens at the chosen page, moves, and closes with Escape", async ({ page }) => {
-  const viewer = await openPictures(page, "القهوة");
+test("opens at the first page, moves, and closes with Escape", async ({ page }) => {
+  const viewer = await openPictures(page);
   const button = (name: string) => viewer.getByRole("button", { name, exact: true });
-  await expect(button("القهوة")).toHaveAttribute("aria-current", "true");
-  await expect(viewer.getByRole("img", { name: /^القهوة:/ })).toBeInViewport();
+  await expect(button("الحلويات")).toHaveAttribute("aria-current", "true");
+  await expect(viewer.getByRole("img", { name: /^الحلويات:/ })).toBeInViewport();
 
   await button("موهيتو وعصائر").click();
   await expect(button("موهيتو وعصائر")).toHaveAttribute("aria-current", "true");
-  await expect(button("القهوة")).not.toHaveAttribute("aria-current");
+  await expect(button("الحلويات")).not.toHaveAttribute("aria-current");
   await expect(viewer.getByRole("img", { name: /^الموهيتو والعصائر:/ })).toBeInViewport();
 
   await page.keyboard.press("Escape");
   await expect(viewer).toBeHidden();
-  await expect(page.getByRole("button", { name: "صورة القائمة: القهوة" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "صور القائمة", exact: true })).toBeFocused();
 });
 
 test("zooms in and out", async ({ page }) => {
-  const viewer = await openPictures(page, "الحلويات");
+  const viewer = await openPictures(page);
   const picture = viewer.getByRole("img", { name: /^الحلويات:/ });
   const width = async () => (await picture.boundingBox())?.width ?? 0;
   await expect(picture).toBeInViewport();
@@ -41,7 +41,7 @@ for (const [width, height] of [
 ] as const)
   test(`every control can be reached at ${width} × ${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
-    const viewer = await openPictures(page, "الحلويات");
+    const viewer = await openPictures(page);
     for (const name of ["الحلويات", "القهوة", "موهيتو وعصائر", "تكبير"]) {
       const button = viewer.getByRole("button", { name, exact: true });
       await expect(button).toBeInViewport({ ratio: 1 });
@@ -50,8 +50,3 @@ for (const [width, height] of [
     await viewer.getByRole("button", { name: "إغلاق" }).click();
     await expect(viewer).toBeHidden();
   });
-
-test("opens from the header", async ({ page }) => {
-  await page.getByRole("button", { name: "صور القائمة", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "صور القائمة" })).toBeVisible();
-});

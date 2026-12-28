@@ -9,7 +9,7 @@ const channel = createWhatsAppChannel("+970 59-834-9071");
 
 function orderUrl(cart: Cart, customer: Partial<Customer> = {}): string {
   return channel.orderUrl({
-    customer: { name: "سارة", notes: "", ...customer },
+    customer: { name: "سارة", handover: "pickup", notes: "", ...customer },
     summary: summarizeCart(cart, sampleMenu),
   });
 }
@@ -33,10 +33,15 @@ describe("createWhatsAppChannel", () => {
 
   it("writes the whole order, in menu order", () => {
     const cart = { xl: 2, "iced-latte": 1, "cake-small": 1, "donut-lotus": 3, "dubai-12": 1 };
-    const customer = { name: "  سارة \n  أحمد ", notes: " بدون سكر\r\n\r\n2 ملاعق & شوكة\n" };
+    const customer = {
+      name: "  سارة \n  أحمد ",
+      handover: "delivery",
+      notes: " بدون سكر\r\n\r\n2 ملاعق & شوكة\n",
+    } as const;
     expect(visible(message({ ...cart, cheesecake: 2 }, customer))).toBe(
       `*>طلب جديد من Villanova*
 >الاسم: سارة أحمد
+>طريقة الاستلام: توصيل
 
 *>مميز*
 >2 × تشيز كيك كيندر = 12 ₪
@@ -64,6 +69,7 @@ describe("createWhatsAppChannel", () => {
     expect(visible(message({ xl: 1 }, { notes: " \n " }))).toBe(
       `*>طلب جديد من Villanova*
 >الاسم: سارة
+>طريقة الاستلام: استلام شخصي
 
 *>مشروبات باردة*
 >1 × [XL] = 5 ₪
@@ -86,7 +92,7 @@ describe("createWhatsAppChannel", () => {
 describe("orderChannel", () => {
   it("reaches the shop", () => {
     const url = orderChannel.orderUrl({
-      customer: { name: "سارة", notes: "" },
+      customer: { name: "سارة", handover: "pickup", notes: "" },
       summary: summarizeCart({ xl: 1 }, sampleMenu),
     });
     expect(new URL(url).pathname).toBe("/970598349071");

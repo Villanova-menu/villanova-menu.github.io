@@ -9,23 +9,21 @@ import type { MenuPicture } from "./menuPictures";
 
 interface MenuSliderProps {
   readonly pictures: readonly MenuPicture[];
-  readonly startIndex: number;
 }
 
 /** Loaded on its own when the pictures are opened, because of Swiper. */
-export default function MenuSlider({ pictures, startIndex }: MenuSliderProps) {
+export default function MenuSlider({ pictures }: MenuSliderProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const sliderRef = useRef<Swiper>(null);
-  const [activeIndex, setActiveIndex] = useState(startIndex);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isZoomed, setIsZoomed] = useState(false);
 
   useEffect(() => {
     if (!containerRef.current) return;
     const slider = new Swiper(containerRef.current, {
       modules: [A11y, Keyboard, Navigation, Zoom],
-      initialSlide: startIndex,
       spaceBetween: 16,
       // Its check for being in view adds the scroll of the page, which a dialog does not move with.
       keyboard: { enabled: true, onlyInViewport: false },
@@ -47,7 +45,7 @@ export default function MenuSlider({ pictures, startIndex }: MenuSliderProps) {
     return () => {
       slider.destroy();
     };
-  }, [startIndex]);
+  }, []);
 
   function showPicture(index: number) {
     sliderRef.current?.zoom.out();
@@ -82,15 +80,15 @@ export default function MenuSlider({ pictures, startIndex }: MenuSliderProps) {
       </div>
       <div ref={containerRef} className={`swiper ${styles.container}`} dir="rtl">
         <div className="swiper-wrapper">
-          {pictures.map(({ id, full, width, height, alt }, index) => (
+          {pictures.map(({ id, src, width, height, alt }, index) => (
             <div key={id} className="swiper-slide">
               <div className="swiper-zoom-container">
                 <img
-                  src={full}
+                  src={src}
                   alt={alt}
                   width={width}
                   height={height}
-                  loading={index === startIndex ? "eager" : "lazy"}
+                  loading={index === 0 ? "eager" : "lazy"}
                 />
               </div>
             </div>

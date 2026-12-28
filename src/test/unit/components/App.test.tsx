@@ -34,6 +34,7 @@ async function openOrder() {
 async function sendOrder() {
   const order = await openOrder();
   await order.user.type(order.dialog.getByLabelText("الاسم"), "سارة");
+  await order.user.click(order.dialog.getByRole("radio", { name: "توصيل" }));
   await order.user.click(order.dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
   return order;
 }
@@ -116,6 +117,35 @@ describe("the order", () => {
     expect(name).toBeValid();
   });
 
+  it("asks how the customer gets the order, without a default", async () => {
+    const { user, dialog } = await openOrder();
+    const group = dialog.getByRole("group", { name: "طريقة الاستلام" });
+    const delivery = within(group).getByRole("radio", { name: "توصيل" });
+    const pickup = within(group).getByRole("radio", { name: "استلام شخصي" });
+    expect(delivery).not.toBeChecked();
+    expect(pickup).not.toBeChecked();
+
+    await user.type(dialog.getByLabelText("الاسم"), "سارة");
+    await user.click(dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
+    expect(open).not.toHaveBeenCalled();
+    expect(delivery).toHaveFocus();
+    expect(group).toHaveAccessibleDescription("اختر طريقة الاستلام: توصيل أو استلام شخصي.");
+
+    await user.click(pickup);
+    expect(group).not.toHaveAccessibleDescription();
+    await user.click(dialog.getByRole("button", { name: "أرسل الطلب عبر واتساب" }));
+    const message = new URL(String(open.mock.calls[0]?.[0])).searchParams.get("text");
+    expect(message).toContain("طريقة الاستلام: استلام شخصي");
+  });
+
+  it("asks for the address with a delivery", async () => {
+    const { user, dialog } = await openOrder();
+    const notes = dialog.getByLabelText("ملاحظات");
+    expect(notes).toHaveAccessibleDescription("رقم الطاولة أو أي طلب خاص");
+    await user.click(dialog.getByRole("radio", { name: "توصيل" }));
+    expect(notes).toHaveAccessibleDescription("عنوان التوصيل وأي طلب خاص");
+  });
+
   it("opens WhatsApp with the order, and keeps the order", async () => {
     const { dialog } = await sendOrder();
 
@@ -127,6 +157,7 @@ describe("the order", () => {
     const url = String(open.mock.calls[0]?.[0]);
     const message = new URL(url).searchParams.get("text");
     expect(message).toContain("سارة");
+    expect(message).toContain("طريقة الاستلام: توصيل");
     expect(message).toContain(americano.name);
 
     expect(dialog.getByRole("status")).toHaveTextContent("افتح واتساب واضغط إرسال ليصلنا طلبك.");
@@ -150,17 +181,20 @@ describe("the order", () => {
     await user.click(button(`أضف ${mocha.name}`));
     await user.click(button(/^عرض الطلب/));
     expect(screen.getByLabelText("الاسم")).toHaveValue("");
+    expect(screen.getByRole("radio", { name: "توصيل" })).not.toBeChecked();
   });
 
-  it("keeps the name and notes when closed", async () => {
+  it("keeps what was filled in when closed", async () => {
     const { user, dialog } = await openOrder();
     await user.type(dialog.getByLabelText("الاسم"), "سارة");
+    await user.click(dialog.getByRole("radio", { name: "استلام شخصي" }));
     await user.type(dialog.getByLabelText("ملاحظات"), "طاولة 4");
     await user.click(dialog.getByRole("button", { name: "إغلاق" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
     await user.click(button(/^عرض الطلب/));
     expect(screen.getByLabelText("الاسم")).toHaveValue("سارة");
+    expect(screen.getByRole("radio", { name: "استلام شخصي" })).toBeChecked();
     expect(screen.getByLabelText("ملاحظات")).toHaveValue("طاولة 4");
   });
 

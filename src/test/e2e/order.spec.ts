@@ -1,5 +1,13 @@
 import { onMenu } from "../onMenu";
-import { addToOrder, expect, openCart, orderBar, test, whatsAppStandIn } from "./support";
+import {
+  addToOrder,
+  desktopWidth,
+  expect,
+  openCart,
+  orderBar,
+  test,
+  whatsAppStandIn,
+} from "./support";
 
 const kinder = onMenu("cheesecake-kinder");
 const donut = onMenu("donut-lotus");
@@ -28,6 +36,12 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
   await expect(cart.getByRole("textbox", { name: "الاسم" })).toBeFocused();
 
   await cart.getByRole("textbox", { name: "الاسم" }).fill("سارة");
+  const handoverError = cart.getByText("اختر طريقة الاستلام: توصيل أو استلام شخصي.");
+  await send.click();
+  await expect(handoverError).toBeVisible();
+  await expect(cart.getByRole("radio", { name: "توصيل" })).toBeFocused();
+  await cart.getByRole("radio", { name: "توصيل" }).check();
+  await expect(handoverError).toBeHidden();
   await cart.getByRole("textbox", { name: "ملاحظات" }).fill("بدون سكر & 50%");
   const opening = context.waitForEvent("page");
   await send.click();
@@ -39,6 +53,7 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
   const message = url.searchParams.get("text") ?? "";
   for (const part of [
     "سارة",
+    "طريقة الاستلام: توصيل",
     `2 × ${kinder.name} = ${2 * kinder.price} ₪`,
     `1 × ${donut.name} = ${donut.price} ₪`,
     `1 × ${cake.name} = ${cake.price} ₪`,
@@ -87,9 +102,11 @@ test("the order can be corrected after WhatsApp opened, or did not", async ({ pa
   await addToOrder(page, mocha.name);
   const cart = await openCart(page);
   await cart.getByRole("textbox", { name: "الاسم" }).fill("سارا");
+  await cart.getByText("استلام شخصي").click();
   await cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" }).click();
   await cart.getByRole("button", { name: "تعديل الطلب" }).click();
   await expect(cart.getByRole("textbox", { name: "الاسم" })).toHaveValue("سارا");
+  await expect(cart.getByRole("radio", { name: "استلام شخصي" })).toBeChecked();
   await cart.getByRole("textbox", { name: "الاسم" }).fill("سارة");
   await cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" }).click();
 
@@ -99,7 +116,10 @@ test("the order can be corrected after WhatsApp opened, or did not", async ({ pa
   expect(new URL(page.url()).searchParams.get("text")).toContain("سارة");
 });
 
-test("closing the order gives the focus back, without moving the page", async ({ page }) => {
+test("closing the order gives the focus back, without moving the page", async ({
+  page,
+  viewport,
+}) => {
   await addToOrder(page, soda.name);
   const scroll = () => page.evaluate(() => window.scrollY);
   const before = await scroll();
@@ -110,7 +130,11 @@ test("closing the order gives the focus back, without moving the page", async ({
   await openCart(page);
   await cart.getByRole("button", { name: "إفراغ الطلب" }).click();
   await cart.getByRole("button", { name: "تصفح القائمة" }).click();
-  await expect(page.getByRole("navigation", { name: "أقسام القائمة" })).toBeFocused();
+  const inView =
+    (viewport?.width ?? 0) >= desktopWidth
+      ? page.getByRole("searchbox", { name: "ابحث في القائمة" })
+      : page.getByRole("navigation", { name: "أقسام القائمة" });
+  await expect(inView).toBeFocused();
   expect(await scroll()).toBe(before);
 });
 

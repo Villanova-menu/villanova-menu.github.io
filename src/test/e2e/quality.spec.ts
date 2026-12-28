@@ -11,13 +11,33 @@ test.beforeEach(async ({ page }) => {
 
 const overflow = (element: Locator) => element.evaluate((el) => el.scrollWidth - el.clientWidth);
 
-for (const width of [320, 360, 768, 1440])
+for (const width of [320, 360, 768, 1023, 1024, 1440])
   test(`nothing sticks out sideways at ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     // Less than 0 when room is kept for a scrollbar.
     await expect.poll(() => overflow(page.locator("html"))).toBeLessThanOrEqual(0);
     const cart = await openCart(page);
     await expect.poll(() => overflow(cart)).toBeLessThanOrEqual(0);
+  });
+
+for (const width of [1024, 1100, 1280, 1366, 1440, 1920])
+  test(`every product fits its tile at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    // Counting makes the buttons of a tile wider, so once with none and once with all of them.
+    const tooWide = () =>
+      page
+        .locator("main li")
+        .evaluateAll((items) =>
+          items
+            .filter((item) => item.checkVisibility() && item.scrollWidth > item.clientWidth)
+            .map((item) => item.textContent),
+        );
+    expect(await tooWide()).toEqual([]);
+    await page.getByRole("button", { name: /^أضف / }).evaluateAll((buttons: HTMLElement[]) => {
+      for (const button of buttons) button.click();
+    });
+    await expect(page.getByRole("button", { name: /^أضف / })).toHaveCount(0);
+    expect(await tooWide()).toEqual([]);
   });
 
 async function expectAccessible(page: Page) {
@@ -40,6 +60,6 @@ test("the order dialog is accessible", async ({ page }) => {
 });
 
 test("the pictures are accessible", async ({ page }) => {
-  await openPictures(page, "الحلويات");
+  await openPictures(page);
   await expectAccessible(page);
 });

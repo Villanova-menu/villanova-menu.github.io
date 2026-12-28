@@ -27,21 +27,23 @@
   }
 }
 
-@media (min-width: 700px) {
+@media (min-width: 700px) and (width < 1024px) {
   .sections {
     columns: 2;
   }
 }
 
-@media (min-width: 1080px) {
-  .sections {
-    columns: 3;
+/* The sections follow each other over the whole width, each with its name beside its products. */
+@media (min-width: 1024px) {
+  .page {
+    padding-block: 32px 8px;
   }
 
-  /* Up to three cards fill two columns better: of the coffees, one card is as tall as the others together. */
-  .sections:not(:has(> :nth-child(4))) {
-    max-width: 780px;
-    margin-inline: auto;
-    columns: 2;
+  .title {
+    font-size: 2rem;
+  }
+
+  .sections > :first-child {
+    scroll-margin-block-start: calc(var(--nav-height) + 90px);
   }
 }

@@ -23,6 +23,12 @@
     "check": "pnpm lint && pnpm typecheck && pnpm knip && pnpm test && pnpm build",
     "qr": "bun scripts/qr.ts"
   },
+  "knip": {
+    "project": [
+      "*.{js,ts}",
+      "{scripts,src}/**/*.{ts,tsx}"
+    ]
+  },
   "dependencies": {
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

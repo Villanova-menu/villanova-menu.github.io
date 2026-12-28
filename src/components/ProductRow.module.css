@@ -54,7 +54,84 @@
   font-weight: 500;
 }
 
-.row:not(:first-child),
-.product:not(:first-child) {
-  border-block-start: 1px solid var(--line);
+@media (width < 1024px) {
+  .row:not(:first-child),
+  .product:not(:first-child) {
+    border-block-start: 1px solid var(--line);
+  }
+}
+
+/* A tile in a grid: the name has the whole width, and the prices line up along the bottom. */
+@media (min-width: 1024px) {
+  .row,
+  .product {
+    padding: 12px 14px 6px;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    background: #fff;
+  }
+
+  .row[data-ordered="true"],
+  .product[data-ordered="true"] {
+    border-color: var(--print-blue);
+  }
+
+  .row {
+    display: grid;
+    grid-template:
+      "name name" auto
+      "description description" 1fr
+      "price stepper" auto / 1fr auto;
+    gap: 0;
+  }
+
+  .text,
+  .details {
+    display: contents;
+  }
+
+  .row .name {
+    grid-area: name;
+    justify-self: start; /* also for a Latin name */
+  }
+
+  .description {
+    grid-area: description;
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .price {
+    font-size: 1.0625rem;
+  }
+
+  .row .price {
+    grid-area: price;
+    align-self: center;
+    line-height: 1.3;
+    white-space: normal;
+  }
+
+  .row > :last-child {
+    grid-area: stepper;
+  }
+
+  .product {
+    grid-column: span 2;
+  }
+
+  .variants {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .variantText {
+    flex-direction: column;
+    gap: 0;
+    line-height: 1.35;
+  }
 }

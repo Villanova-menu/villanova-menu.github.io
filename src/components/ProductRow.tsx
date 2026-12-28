@@ -14,15 +14,18 @@ interface ProductRowProps {
 
 export function ProductRow({ section, product, cart, onQuantityChange }: ProductRowProps) {
   const [first, ...others] = product.variants;
+  const isOrdered = product.variants.some(({ id }) => (cart[id] ?? 0) > 0);
 
   if (others.length === 0) {
     return (
-      <li className={styles.row}>
+      <li className={styles.row} data-ordered={isOrdered}>
         <div className={styles.text}>
           <bdi className={styles.name}>{product.name}</bdi>
           <p className={styles.details}>
             <span className={styles.price}>{formatPrice(first.price)}</span>
-            {product.description && <span>{product.description}</span>}
+            {product.description && (
+              <span className={styles.description}>{product.description}</span>
+            )}
           </p>
         </div>
         <QuantityStepper
@@ -35,7 +38,7 @@ export function ProductRow({ section, product, cart, onQuantityChange }: Product
   }
 
   return (
-    <li className={styles.product}>
+    <li className={styles.product} data-ordered={isOrdered}>
       <bdi className={styles.name}>{product.name}</bdi>
       {product.description && <p className={styles.details}>{product.description}</p>}
       <ul className={styles.variants}>

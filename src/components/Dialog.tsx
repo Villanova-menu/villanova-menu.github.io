@@ -2,12 +2,15 @@ import { type ReactNode, type RefObject, useEffect, useId, useLayoutEffect, useR
 import styles from "./Dialog.module.css";
 import { CloseIcon } from "./Icons";
 
+/** In order of preference. One may be absent, or hidden at some screen sizes. */
+export type FocusFallbacks = readonly RefObject<HTMLElement | null>[];
+
 interface DialogProps {
   readonly open: boolean;
   readonly title: string;
   readonly className: string | undefined;
-  /** Takes the focus after closing if the button that opened the dialog is gone. It should be in view. */
-  readonly fallbackFocusRef: RefObject<HTMLElement | null>;
+  /** What takes the focus after closing if the button that opened the dialog is gone. It should be in view. */
+  readonly fallbackFocusRefs: FocusFallbacks;
   readonly onClose: () => void;
   readonly children: ReactNode;
 }
@@ -16,7 +19,7 @@ export function Dialog({
   open,
   title,
   className,
-  fallbackFocusRef,
+  fallbackFocusRefs,
   onClose,
   children,
 }: DialogProps) {
@@ -42,7 +45,10 @@ export function Dialog({
     // The browser gives the focus back to the opener, unless that is gone.
     const focused = document.activeElement;
     if (focused === document.body || dialogRef.current?.contains(focused)) {
-      fallbackFocusRef.current?.focus({ preventScroll: true });
+      for (const { current } of fallbackFocusRefs) {
+        current?.focus({ preventScroll: true });
+        if (current && current === document.activeElement) break;
+      }
     }
   }
 

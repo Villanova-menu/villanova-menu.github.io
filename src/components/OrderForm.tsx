@@ -1,26 +1,35 @@
 import { type SubmitEvent, useId, useRef, useState } from "react";
-import type { Customer } from "../domain/order";
+import { type Customer, handovers } from "../domain/order";
 import { Button } from "./Button";
 import styles from "./OrderForm.module.css";
 
+/** What the customer has filled in so far. How they get the order has no default, so nobody sends the wrong one. */
+export interface CustomerDraft extends Omit<Customer, "handover"> {
+  readonly handover: Customer["handover"] | null;
+}
+
 interface OrderFormProps {
-  readonly customer: Customer;
-  readonly onChange: (customer: Customer) => void;
-  readonly onSubmit: () => void;
+  readonly customer: CustomerDraft;
+  readonly onChange: (customer: CustomerDraft) => void;
+  readonly onSubmit: (customer: Customer) => void;
 }
 
 export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
   const id = useId();
   const nameRef = useRef<HTMLInputElement>(null);
+  const firstHandoverRef = useRef<HTMLInputElement>(null);
   const [wasSubmitted, setWasSubmitted] = useState(false);
-  const isNameMissing = customer.name.trim() === "";
-  const showsError = wasSubmitted && isNameMissing;
+  const { name, handover, notes } = customer;
+  const isNameMissing = name.trim() === "";
+  const showsNameError = wasSubmitted && isNameMissing;
+  const showsHandoverError = wasSubmitted && handover === null;
 
   function handleSubmit(event: SubmitEvent) {
     event.preventDefault();
     setWasSubmitted(true);
     if (isNameMissing) nameRef.current?.focus();
-    else onSubmit();
+    else if (handover === null) firstHandoverRef.current?.focus();
+    else onSubmit({ name, handover, notes });
   }
 
   return (
@@ -34,17 +43,43 @@ export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
           autoComplete="name"
           maxLength={60}
           required
-          aria-invalid={showsError}
-          aria-describedby={showsError ? `${id}-error` : undefined}
-          value={customer.name}
+          aria-invalid={showsNameError}
+          aria-describedby={showsNameError ? `${id}-name-error` : undefined}
+          value={name}
           onChange={(event) => onChange({ ...customer, name: event.target.value })}
         />
-        {showsError && (
-          <p id={`${id}-error`} className={styles.error}>
+        {showsNameError && (
+          <p id={`${id}-name-error`} className={styles.error}>
             اكتب اسمك لنعرف لمن الطلب.
           </p>
         )}
       </div>
+      <fieldset
+        className={styles.handover}
+        aria-describedby={showsHandoverError ? `${id}-handover-error` : undefined}
+      >
+        <legend>طريقة الاستلام</legend>
+        <div className={styles.options}>
+          {handovers.map((option, index) => (
+            <label key={option.id} className={styles.option} data-invalid={showsHandoverError}>
+              <input
+                ref={index === 0 ? firstHandoverRef : undefined}
+                type="radio"
+                name={`${id}-handover`}
+                required
+                checked={handover === option.id}
+                onChange={() => onChange({ ...customer, handover: option.id })}
+              />
+              {option.label}
+            </label>
+          ))}
+        </div>
+        {showsHandoverError && (
+          <p id={`${id}-handover-error`} className={styles.error}>
+            اختر طريقة الاستلام: توصيل أو استلام شخصي.
+          </p>
+        )}
+      </fieldset>
       <div className={styles.field}>
         <label htmlFor={`${id}-notes`}>ملاحظات</label>
         <textarea
@@ -52,11 +87,11 @@ export function OrderForm({ customer, onChange, onSubmit }: OrderFormProps) {
           rows={2}
           maxLength={300}
           aria-describedby={`${id}-hint`}
-          value={customer.notes}
+          value={notes}
           onChange={(event) => onChange({ ...customer, notes: event.target.value })}
         />
         <p id={`${id}-hint`} className={styles.hint}>
-          رقم الطاولة أو أي طلب خاص
+          {handover === "delivery" ? "عنوان التوصيل وأي طلب خاص" : "رقم الطاولة أو أي طلب خاص"}
         </p>
       </div>
       <Button type="submit">أرسل الطلب عبر واتساب</Button>

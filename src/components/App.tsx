@@ -22,7 +22,7 @@ export function App() {
   const navRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const [isOrderOpen, setIsOrderOpen] = useState(false);
-  const [openPictureId, setOpenPictureId] = useState<string | null>(null);
+  const [arePicturesOpen, setArePicturesOpen] = useState(false);
   const [query, setQuery] = useState("");
   const visibleMenu = useMemo(() => searchMenu(menu, query), [query]);
   const { activeId, jumpTo } = useActiveSection(
@@ -38,11 +38,11 @@ export function App() {
     <>
       <Header
         count={summary.count}
-        onOpenPictures={() => setOpenPictureId(menuPictures[0]?.id ?? null)}
+        onOpenPictures={() => setArePicturesOpen(true)}
         onOpenOrder={() => setIsOrderOpen(true)}
       />
       <main className={styles.main}>
-        <Hero pictures={menuPictures} onOpenPicture={setOpenPictureId} />
+        <Hero />
         <SearchField inputRef={searchRef} query={query} onChange={setQuery} />
         {visibleMenu.length > 0 && (
           <MenuNav navRef={navRef} menu={visibleMenu} activeSectionId={activeId} onJump={jumpTo} />
@@ -64,14 +64,14 @@ export function App() {
       <OrderDialog
         open={isOrderOpen}
         controls={controls}
-        fallbackFocusRef={visibleMenu.length > 0 ? navRef : searchRef}
+        fallbackFocusRefs={[navRef, searchRef]}
         onClose={() => setIsOrderOpen(false)}
       />
       <MenuViewer
         pictures={menuPictures}
-        openId={openPictureId}
-        fallbackFocusRef={visibleMenu.length > 0 ? navRef : searchRef}
-        onClose={() => setOpenPictureId(null)}
+        open={arePicturesOpen}
+        fallbackFocusRefs={[navRef, searchRef]}
+        onClose={() => setArePicturesOpen(false)}
       />
     </>
   );

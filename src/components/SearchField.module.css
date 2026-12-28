@@ -42,3 +42,13 @@
   color: var(--muted);
   opacity: 1;
 }
+
+@media (min-width: 1024px) {
+  .search {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    height: var(--nav-height);
+    padding-block: 10px;
+  }
+}

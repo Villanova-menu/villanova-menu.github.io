@@ -1,7 +1,7 @@
 import type { CartLine, CartSummary } from "./cart";
 import { formatPrice } from "./format";
 import { variantName } from "./menu";
-import type { Customer, Order, OrderChannel } from "./order";
+import { type Customer, handoverLabel, type Order, type OrderChannel } from "./order";
 
 /**
  * WhatsApp takes the direction of a line from its first strong character, so "2 × XL" would run
@@ -21,6 +21,7 @@ function orderMessage({ customer, summary }: Order): string {
   const header = [
     bold("طلب جديد من Villanova"),
     plain(`الاسم: ${customer.name.trim().replace(/\s+/g, " ")}`),
+    plain(`طريقة الاستلام: ${handoverLabel(customer.handover)}`),
   ];
   const blocks = [
     header,
