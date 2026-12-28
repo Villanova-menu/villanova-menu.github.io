@@ -1,15 +1,25 @@
+import { onMenu } from "../onMenu";
 import { addToOrder, expect, openCart, orderBar, test, whatsAppStandIn } from "./support";
+
+const kinder = onMenu("cheesecake-kinder");
+const donut = onMenu("donut-lotus");
+const cake = onMenu("dubai-cake-12");
+const unpriced = onMenu("cake-small");
+const mocha = onMenu("mocha");
+const xl = onMenu("xl");
+const soda = onMenu("soda");
 
 test.beforeEach(({ page }) => page.goto("/"));
 
 test("a customer builds an order and sends it by WhatsApp", async ({ page, context }) => {
-  await addToOrder(page, "تشيز كيك كيندر", "دونات لوتس", "كيكة دبي 12 ₪", "حجم صغير", "موكا", "XL");
-  await page.getByRole("button", { name: "زد تشيز كيك كيندر", exact: true }).click();
+  const total = `${2 * kinder.price + donut.price + cake.price + mocha.price + xl.price} ₪`;
+  await addToOrder(page, kinder.name, donut.name, cake.name, unpriced.name, mocha.name, xl.name);
+  await page.getByRole("button", { name: `زد ${kinder.name}`, exact: true }).click();
   await expect(orderBar(page)).toContainText("7");
-  await expect(orderBar(page)).toContainText("44 ₪");
+  await expect(orderBar(page)).toContainText(total);
 
   const cart = await openCart(page);
-  await expect(cart).toContainText("44 ₪");
+  await expect(cart).toContainText(total);
   const send = cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" });
   const nameError = cart.getByText("اكتب اسمك لنعرف لمن الطلب.");
   await expect(nameError).toBeHidden();
@@ -29,13 +39,13 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
   const message = url.searchParams.get("text") ?? "";
   for (const part of [
     "سارة",
-    "2 × تشيز كيك كيندر = 12 ₪",
-    "1 × دونات لوتس = 5 ₪",
-    "1 × كيكة دبي 12 ₪ = 12 ₪",
-    "1 × حجم صغير (السعر عند الطلب)",
-    "1 × موكا = 10 ₪",
-    "1 × \u2068XL\u2069 = 5 ₪",
-    "المجموع: 44 ₪",
+    `2 × ${kinder.name} = ${2 * kinder.price} ₪`,
+    `1 × ${donut.name} = ${donut.price} ₪`,
+    `1 × ${cake.name} = ${cake.price} ₪`,
+    `1 × ${unpriced.name} (السعر عند الطلب)`,
+    `1 × ${mocha.name} = ${mocha.price} ₪`,
+    `1 × \u2068${xl.name}\u2069 = ${xl.price} ₪`,
+    `المجموع: ${total}`,
     "بدون سكر & 50%",
   ])
     expect(message).toContain(part);
@@ -48,22 +58,22 @@ test("a customer builds an order and sends it by WhatsApp", async ({ page, conte
 
   await cart.getByRole("button", { name: "بدء طلب جديد" }).click();
   await expect(orderBar(page)).toBeHidden();
-  await expect(page.getByRole("button", { name: "أضف XL", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: `أضف ${xl.name}`, exact: true })).toBeVisible();
 });
 
 test("the order can be changed and emptied", async ({ page }) => {
-  await addToOrder(page, "XL", "موكا");
+  await addToOrder(page, xl.name, mocha.name);
   const cart = await openCart(page);
-  const quantity = cart.getByRole("group", { name: "كمية XL" });
-  await quantity.getByRole("button", { name: "زد XL" }).click();
+  const quantity = cart.getByRole("group", { name: `كمية ${xl.name}` });
+  await quantity.getByRole("button", { name: `زد ${xl.name}` }).click();
   await expect(quantity).toContainText("2");
-  await expect(cart).toContainText("20 ₪");
+  await expect(cart).toContainText(`${2 * xl.price + mocha.price} ₪`);
 
-  await quantity.getByRole("button", { name: "أنقص XL" }).click();
-  await quantity.getByRole("button", { name: "أنقص XL" }).click();
+  await quantity.getByRole("button", { name: `أنقص ${xl.name}` }).click();
+  await quantity.getByRole("button", { name: `أنقص ${xl.name}` }).click();
   await expect(quantity).toBeHidden();
   await cart.getByRole("button", { name: "إغلاق" }).click();
-  await expect(orderBar(page)).toContainText("10 ₪");
+  await expect(orderBar(page)).toContainText(`${mocha.price} ₪`);
 
   await openCart(page);
   await cart.getByRole("button", { name: "إفراغ الطلب" }).click();
@@ -74,7 +84,7 @@ test("the order can be corrected after WhatsApp opened, or did not", async ({ pa
   await page.evaluate(() => {
     window.open = () => null;
   });
-  await addToOrder(page, "موكا");
+  await addToOrder(page, mocha.name);
   const cart = await openCart(page);
   await cart.getByRole("textbox", { name: "الاسم" }).fill("سارا");
   await cart.getByRole("button", { name: "أرسل الطلب عبر واتساب" }).click();
@@ -90,7 +100,7 @@ test("the order can be corrected after WhatsApp opened, or did not", async ({ pa
 });
 
 test("closing the order gives the focus back, without moving the page", async ({ page }) => {
-  await addToOrder(page, "SODA");
+  await addToOrder(page, soda.name);
   const scroll = () => page.evaluate(() => window.scrollY);
   const before = await scroll();
   const cart = await openCart(page);
@@ -107,7 +117,7 @@ test("closing the order gives the focus back, without moving the page", async ({
 test("emptying the order during a search without results leaves the focus in the search", async ({
   page,
 }) => {
-  await addToOrder(page, "موكا");
+  await addToOrder(page, mocha.name);
   const search = page.getByRole("searchbox", { name: "ابحث في القائمة" });
   await search.fill("بيتزا");
   const cart = await openCart(page);
@@ -117,10 +127,10 @@ test("emptying the order during a search without results leaves the focus in the
 });
 
 test("the order survives a reload", async ({ page }) => {
-  await addToOrder(page, "تشيز كيك كيندر", "كيكة دبي 12 ₪");
-  await expect(orderBar(page)).toContainText("18 ₪");
+  await addToOrder(page, kinder.name, cake.name);
+  await expect(orderBar(page)).toContainText(`${kinder.price + cake.price} ₪`);
   await page.reload();
-  await expect(orderBar(page)).toContainText("18 ₪");
+  await expect(orderBar(page)).toContainText(`${kinder.price + cake.price} ₪`);
   const cart = await openCart(page);
-  await expect(cart.getByRole("group", { name: "كمية كيكة دبي 12 ₪" })).toBeVisible();
+  await expect(cart.getByRole("group", { name: `كمية ${cake.name}` })).toBeVisible();
 });

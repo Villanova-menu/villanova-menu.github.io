@@ -2,6 +2,10 @@ import { render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "../../../components/App";
+import { onMenu } from "../../onMenu";
+
+const americano = onMenu("americano");
+const mocha = onMenu("mocha");
 
 const open = vi.fn<typeof window.open>(() => null);
 
@@ -18,11 +22,11 @@ function button(name: string | RegExp) {
   return screen.getByRole("button", { name });
 }
 
-/** Renders the menu with one americano (9 ₪) in the order, and the order open. */
+/** Renders the menu with one americano in the order, and the order open. */
 async function openOrder() {
   const user = userEvent.setup();
   render(<App />);
-  await user.click(button("أضف امريكانو"));
+  await user.click(button(`أضف ${americano.name}`));
   await user.click(button(/^عرض الطلب/));
   return { user, dialog: within(screen.getByRole("dialog", { name: "طلبك" })) };
 }
@@ -40,42 +44,44 @@ describe("the menu", () => {
     render(<App />);
     expect(screen.queryByRole("button", { name: /^عرض الطلب/ })).not.toBeInTheDocument();
 
-    await user.click(button("أضف امريكانو"));
-    await user.click(button("زد امريكانو"));
-    expect(button(/^عرض الطلب/)).toHaveTextContent("18 ₪");
+    await user.click(button(`أضف ${americano.name}`));
+    await user.click(button(`زد ${americano.name}`));
+    expect(button(/^عرض الطلب/)).toHaveTextContent(`${americano.price * 2} ₪`);
 
-    await user.click(button("أنقص امريكانو"));
-    expect(button(/^عرض الطلب/)).toHaveTextContent("9 ₪");
+    await user.click(button(`أنقص ${americano.name}`));
+    expect(button(/^عرض الطلب/)).toHaveTextContent(`${americano.price} ₪`);
 
-    await user.click(button("أنقص امريكانو"));
+    await user.click(button(`أنقص ${americano.name}`));
     expect(screen.queryByRole("button", { name: /^عرض الطلب/ })).not.toBeInTheDocument();
   });
 
   it("adds the variants of a product separately", async () => {
+    const cake = onMenu("dubai-cake-12");
+    const donut = onMenu("donut-lotus");
     const user = userEvent.setup();
     render(<App />);
-    await user.click(button("أضف كيكة دبي 12 ₪"));
-    await user.click(button("أضف دونات لوتس"));
+    await user.click(button(`أضف ${cake.name}`));
+    await user.click(button(`أضف ${donut.name}`));
 
-    expect(button(/^عرض الطلب/)).toHaveTextContent("17 ₪");
-    expect(screen.getByRole("group", { name: "كمية كيكة دبي 12 ₪" })).toHaveTextContent("1");
-    expect(button("أضف كيكة دبي 8 ₪")).toBeInTheDocument();
-    expect(button("أضف دونات كيندر")).toBeInTheDocument();
+    expect(button(/^عرض الطلب/)).toHaveTextContent(`${cake.price + donut.price} ₪`);
+    expect(screen.getByRole("group", { name: `كمية ${cake.name}` })).toHaveTextContent("1");
+    expect(button(`أضف ${onMenu("dubai-cake-8").name}`)).toBeInTheDocument();
+    expect(button(`أضف ${onMenu("donut-kinder").name}`)).toBeInTheDocument();
   });
 
   it("does not show a total of 0 for an order without prices", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(button("أضف حجم كبير"));
+    await user.click(button(`أضف ${onMenu("cake-large").name}`));
     expect(button(/^عرض الطلب/)).toHaveTextContent("السعر عند الطلب");
   });
 
   it("shows only the products that match the search", async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.type(screen.getByRole("searchbox", { name: "ابحث في القائمة" }), "امريكانو");
-    expect(button("أضف ايس امريكانو")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "أضف موكا" })).not.toBeInTheDocument();
+    await user.type(screen.getByRole("searchbox", { name: "ابحث في القائمة" }), americano.name);
+    expect(button(`أضف ${onMenu("iced-americano").name}`)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: `أضف ${mocha.name}` })).not.toBeInTheDocument();
     expect(screen.getByText("عدد الأصناف: 2")).toBeInTheDocument();
   });
 
@@ -90,7 +96,7 @@ describe("the menu", () => {
     await user.click(button("امسح البحث"));
     expect(search).toHaveValue("");
     expect(search).toHaveFocus();
-    expect(button("أضف موكا")).toBeInTheDocument();
+    expect(button(`أضف ${mocha.name}`)).toBeInTheDocument();
   });
 });
 
@@ -121,16 +127,16 @@ describe("the order", () => {
     const url = String(open.mock.calls[0]?.[0]);
     const message = new URL(url).searchParams.get("text");
     expect(message).toContain("سارة");
-    expect(message).toContain("امريكانو");
+    expect(message).toContain(americano.name);
 
     expect(dialog.getByRole("status")).toHaveTextContent("افتح واتساب واضغط إرسال ليصلنا طلبك.");
     expect(dialog.getByRole("link", { name: "فتح واتساب مرة أخرى" })).toHaveAttribute("href", url);
-    expect(dialog.getByRole("group", { name: "كمية امريكانو" })).toHaveTextContent("1");
+    expect(dialog.getByRole("group", { name: `كمية ${americano.name}` })).toHaveTextContent("1");
   });
 
   it("goes back to the form when the order changes after sending", async () => {
     const { user, dialog } = await sendOrder();
-    await user.click(dialog.getByRole("button", { name: "زد امريكانو" }));
+    await user.click(dialog.getByRole("button", { name: `زد ${americano.name}` }));
     expect(dialog.getByLabelText("الاسم")).toHaveValue("سارة");
     expect(dialog.getByRole("status")).toBeEmptyDOMElement();
   });
@@ -141,7 +147,7 @@ describe("the order", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^عرض الطلب/ })).not.toBeInTheDocument();
 
-    await user.click(button("أضف موكا"));
+    await user.click(button(`أضف ${mocha.name}`));
     await user.click(button(/^عرض الطلب/));
     expect(screen.getByLabelText("الاسم")).toHaveValue("");
   });

@@ -10,7 +10,7 @@ They pick what they want, write their name and send the order to the shop's What
 - **The menu pictures:** replace `1.png`, `2.png` or `3.png` in `images/`, keeping the name.
 - **The phone number that gets the orders:** `src/domain/shop.ts`, with the country code.
 
-Commit to `main` and push. The page updates after a few minutes, once all checks pass. The printed QR code stays the same.
+Commit to `main` and push. The page updates after a few minutes, once all checks pass. If a check fails after renaming or removing a product, a test in `src/test/` still uses the old one. The printed QR code stays the same.
 
 ## What is where
 
