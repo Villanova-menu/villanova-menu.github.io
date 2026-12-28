@@ -1,0 +1,22 @@
+.hero {
+  padding: 4px var(--gutter) 16px;
+  background: var(--blue);
+  color: #fff;
+  text-align: center;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+@media (min-width: 700px) {
+  .hero {
+    padding-block: 8px 20px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+}

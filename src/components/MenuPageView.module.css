@@ -1,0 +1,49 @@
+.page {
+  padding-block: 16px 8px;
+}
+
+.title {
+  color: var(--print-blue);
+  font-size: 1.625rem;
+  font-weight: 800;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Columns, because the cards differ too much in height for the rows of a grid. */
+.sections {
+  margin-block-start: 12px;
+  column-gap: 20px;
+}
+
+/* A link to a page goes to its first section, and shows the title of the page above it. */
+.sections > :first-child {
+  scroll-margin-block-start: calc(var(--nav-height) + 70px);
+}
+
+@media (max-height: 560px) {
+  .sections > :first-child {
+    scroll-margin-block-start: calc(var(--nav-height) + 6px);
+  }
+}
+
+@media (min-width: 700px) and (width < 1024px) {
+  .sections {
+    columns: 2;
+  }
+}
+
+/* The sections follow each other over the whole width, each with its name beside its products. */
+@media (min-width: 1024px) {
+  .page {
+    padding-block: 32px 8px;
+  }
+
+  .title {
+    font-size: 2rem;
+  }
+
+  .sections > :first-child {
+    scroll-margin-block-start: calc(var(--nav-height) + 90px);
+  }
+}

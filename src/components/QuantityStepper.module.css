@@ -1,0 +1,65 @@
+/* The width of the full control is always reserved, so a row does not move when it opens. */
+.stepper {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  width: 118px;
+  height: 44px;
+}
+
+.increase,
+.decrease {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--print-blue);
+  border-radius: 50%;
+  color: var(--print-blue);
+}
+
+.increase .face {
+  background: var(--print-blue);
+  color: #fff;
+}
+
+.increase:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.quantity {
+  flex: 1;
+  padding-block-start: 4px; /* the digits of the font sit high in their line */
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* In a grid of tiles nothing moves when it opens, so a longer price gets the room until then. */
+@media (min-width: 1024px) {
+  .stepper:not([role="group"]) {
+    width: 44px;
+  }
+}
+
+@media (hover: hover) {
+  .decrease:hover .face {
+    background: rgb(14 79 124 / 8%);
+  }
+
+  .increase:enabled:hover .face {
+    border-color: var(--blue);
+    background: var(--blue);
+  }
+}

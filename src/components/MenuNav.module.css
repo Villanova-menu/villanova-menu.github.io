@@ -1,0 +1,103 @@
+.nav {
+  position: sticky;
+  z-index: 1;
+  inset-block-start: 0;
+  height: var(--nav-height);
+  background: var(--blue);
+  color: #fff;
+}
+
+/* Both rows scroll when they do not fit: the sections on most phones, the pages only with large text. */
+.pages,
+.chips {
+  display: flex;
+  justify-content: safe center;
+  height: 48px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+
+.page {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 14px;
+  border-block: 3px solid transparent;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.page[aria-current] {
+  border-block-end-color: #fff;
+  font-weight: 700;
+}
+
+.chips {
+  padding-inline: calc(var(--gutter) - 4px);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  padding-inline: 4px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.pill {
+  padding: 4px 12px 2px;
+  border: 1.5px solid rgb(255 255 255 / 55%);
+  border-radius: 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.chip[aria-current] .pill {
+  border-color: #fff;
+  background: #fff;
+  color: var(--print-blue);
+  font-weight: 700;
+}
+
+/* Inside the link, where the scrolling row does not cut it off. */
+.page:focus-visible,
+.chip:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
+}
+
+@media (max-width: 359px) {
+  .page {
+    padding-inline: 10px;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-height: 480px) and (min-width: 540px) {
+  .nav {
+    display: flex;
+  }
+
+  .chips {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* With room for the names of the sections beside the products, the search is enough to get around. */
+@media (min-width: 1024px) {
+  .nav {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .chips {
+    scroll-behavior: smooth;
+  }
+}

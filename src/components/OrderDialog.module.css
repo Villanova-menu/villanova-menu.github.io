@@ -1,0 +1,94 @@
+/* A sheet from below on a phone, a drawer at the side where there is room. */
+.dialog {
+  inset: auto 0 0;
+  width: 100%;
+  max-height: 92dvh;
+  border-start-start-radius: 20px;
+  border-start-end-radius: 20px;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  padding: 4px var(--gutter) max(20px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.empty {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding-block: 40px 28px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding-block-start: 6px;
+}
+
+.total {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.total span {
+  color: var(--print-blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.clear {
+  min-height: 44px;
+  color: var(--print-blue);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.note {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: from-below 0.25s ease-out;
+  }
+
+  @keyframes from-below {
+    from {
+      transform: translateY(100%);
+    }
+  }
+}
+
+@media (min-width: 700px) {
+  .dialog {
+    inset-block: 0;
+    inset-inline: auto 0;
+    width: 440px;
+    height: 100%;
+    max-height: none;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: 0;
+  }
+}
+
+/* There is no logical translate. The page is always read from the right, so the drawer is on the left. */
+@media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation-name: from-side;
+  }
+
+  @keyframes from-side {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+}

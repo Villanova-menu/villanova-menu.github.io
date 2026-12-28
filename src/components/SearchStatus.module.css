@@ -1,0 +1,6 @@
+.empty {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+  padding-block: 40px;
+}

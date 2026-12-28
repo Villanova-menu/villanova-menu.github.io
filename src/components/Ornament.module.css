@@ -1,0 +1,29 @@
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--print-blue);
+}
+
+.ornament::before,
+.ornament::after {
+  flex: 1;
+  height: 3px;
+  background: currentColor;
+  content: "";
+}
+
+.ornament::before {
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.ornament::after {
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}

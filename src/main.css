@@ -1,0 +1,146 @@
+@font-face {
+  font-family: Vazirmatn;
+  src: url("/fonts/vazirmatn.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --blue: #3e6c90;
+  --print-blue: #0e4f7c;
+  --paper: #fdf8f2;
+  --ink: #15202a;
+  --muted: #586470;
+  --line: rgb(14 79 124 / 18%);
+  --error: #b3261e;
+  --focus: #f2b872;
+
+  --gutter: 12px;
+  --content-width: 1200px;
+  --nav-height: 96px;
+  --bar-height: 56px;
+  --bar-offset: max(12px, env(safe-area-inset-bottom));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--paper);
+  scrollbar-gutter: stable;
+  /* Keeps what gets the focus clear of the order bar. */
+  scroll-padding-block-end: calc(var(--bar-height) + var(--bar-offset) + 12px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Vazirmatn, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+button,
+a {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Clear of the sticky navigation. As padding of the page, focusing the navigation would scroll. */
+main section,
+main section button {
+  scroll-margin-block-start: calc(var(--nav-height) + 6px);
+}
+
+/* Two colours, so that the ring shows on the paper as well as on the blue. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--print-blue);
+}
+
+[tabindex="-1"]:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A phone on its side: the navigation takes one row. */
+@media (max-height: 480px) and (min-width: 540px) {
+  :root {
+    --nav-height: 48px;
+  }
+}
+
+@media (min-width: 700px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
+/* A desktop has no navigation: the search stays at the top instead. */
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 32px;
+    --content-width: 1400px;
+    --nav-height: 66px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
